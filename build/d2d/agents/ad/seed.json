@@ -75,73 +75,59 @@
   "Diffusion (small) converged: validation loss is flat from about epoch 220 (best at epoch 244). Genotype gain 0.052 on held-out lines and 0.055 on training lines: no sign of memorisation."
  ],
  "results": {
-  "mean_r": 0.29,
+  "mean_r": 0.47,
   "mean_gp": 0.2,
   "base_label": "chance",
   "lines": 93,
   "images": 651,
   "traits": [
    {
-    "label": "Area",
-    "r": 0.23,
-    "gp": 0.2
+    "label": "Redness",
+    "r": 0.85,
+    "gp": 0.19
    },
    {
-    "label": "Height",
-    "r": 0.12,
-    "gp": 0.2
-   },
-   {
-    "label": "Width",
-    "r": 0.28,
-    "gp": 0.2
-   },
-   {
-    "label": "Aspect ratio",
-    "r": 0.14,
-    "gp": 0.2
-   },
-   {
-    "label": "Fill fraction",
-    "r": 0.09,
-    "gp": 0.21
-   },
-   {
-    "label": "Taper",
-    "r": 0.1,
+    "label": "Hue",
+    "r": 0.85,
     "gp": 0.2
    },
    {
     "label": "Lightness",
-    "r": 0.46,
-    "gp": 0.2
-   },
-   {
-    "label": "Red–green",
-    "r": 0.45,
-    "gp": 0.19
-   },
-   {
-    "label": "Yellow–blue",
-    "r": 0.27,
-    "gp": 0.21
-   },
-   {
-    "label": "Chroma",
-    "r": 0.42,
-    "gp": 0.2
-   },
-   {
-    "label": "Hue",
-    "r": 0.47,
+    "r": 0.81,
     "gp": 0.2
    },
    {
     "label": "Top–bottom shading",
-    "r": 0.4,
+    "r": 0.66,
     "gp": 0.21
+   },
+   {
+    "label": "Chroma",
+    "r": 0.45,
+    "gp": 0.2
+   },
+   {
+    "label": "Yellow–blue",
+    "r": 0.21,
+    "gp": 0.21
+   },
+   {
+    "label": "Width",
+    "r": 0.16,
+    "gp": 0.2
+   },
+   {
+    "label": "Area",
+    "r": 0.15,
+    "gp": 0.2
+   },
+   {
+    "label": "Height",
+    "r": 0.13,
+    "gp": 0.2
    }
-  ]
+  ],
+  "model": "window encoding, epoch 300"
  },
  "copy": [
   [
