@@ -39,7 +39,7 @@ const ORGS = [
     meta: "548 kernel photos · 463 lines · 8 founders",
     agent:
       "a scale bar in every photo, so each kernel is resized to the same millimetres per pixel",
-    frames: "",
+    frames: "kernel/denoise",
     invert: false,
   },
   {
@@ -82,16 +82,12 @@ function OrgCard({ o, delay }: { o: (typeof ORGS)[number]; delay: number }) {
   return (
     <div ref={ref} className="ao-card">
       <div className="ao-media">
-        {o.frames ? (
-          <FramePlayer
-            dir={o.frames}
-            k={ease(seg(k, 0, 0.62))}
-            load={near}
-            invert={o.invert}
-          />
-        ) : (
-          <SeedPlayer k={ease(seg(k, 0, 0.62))} />
-        )}
+        <FramePlayer
+          dir={o.frames}
+          k={ease(seg(k, 0, 0.62))}
+          load={near}
+          invert={o.invert}
+        />
         <span className="ao-tag mono" style={{ opacity: seg(k, 0.55, 0.7) }}>
           generated from DNA
         </span>
@@ -189,48 +185,6 @@ function FramePlayer({
       aria-hidden
     />
   );
-}
-
-// The seed card has a single photo, so its noise → image is a blend rather than real steps
-function SeedPlayer({ k }: { k: number }) {
-  const cv = useRef<HTMLCanvasElement>(null);
-  const [img, setImg] = useState<HTMLImageElement | null>(null);
-  useEffect(() => {
-    const im = new Image();
-    im.onload = () => setImg(im);
-    im.src = `${A}seed/seed.webp`;
-  }, []);
-  const noise = useMemo(() => {
-    const c = document.createElement("canvas");
-    c.width = c.height = 120;
-    const ctx = c.getContext("2d")!;
-    const d = ctx.createImageData(120, 120);
-    for (let i = 0; i < d.data.length; i += 4) {
-      const v = Math.random() * 255;
-      d.data[i] = v;
-      d.data[i + 1] = v * (0.85 + Math.random() * 0.15);
-      d.data[i + 2] = v * (0.6 + Math.random() * 0.3);
-      d.data[i + 3] = 255;
-    }
-    ctx.putImageData(d, 0, 0);
-    return c;
-  }, []);
-  useEffect(() => {
-    const c = cv.current;
-    if (!c || !img) return;
-    const ctx = c.getContext("2d")!;
-    const W = c.width;
-    ctx.fillStyle = "#fff";
-    ctx.fillRect(0, 0, W, W);
-    ctx.filter = `blur(${(1 - k) * 14}px)`;
-    ctx.drawImage(img, 0, 0, W, W);
-    ctx.filter = "none";
-    ctx.globalAlpha = Math.pow(1 - k, 1.4);
-    ctx.imageSmoothingEnabled = false;
-    ctx.drawImage(noise, 0, 0, W, W);
-    ctx.globalAlpha = 1;
-  }, [k, noise, img]);
-  return <canvas ref={cv} width={360} height={360} aria-hidden />;
 }
 
 // ---------------------------------------------------------------------------------------
