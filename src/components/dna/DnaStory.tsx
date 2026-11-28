@@ -273,12 +273,13 @@ export function DnaStory({ onBack }: { onBack: () => void }) {
             </p>
             <div style={{ marginTop: 40 }}>
               <p style={{ fontSize: 20, marginBottom: 6 }}>
-                <b>Tyler Mitts</b>¹ · Jagdeep Sidhu¹ · Erik Amezquita¹ · Mo Akbar²
+                <b>Tyler Mitts</b>¹ · Jagdeep Sidhu¹ · Erik Amezquita¹ · Mo Akbar² · Ruairidh Sawers³
               </p>
               <p className="mono" style={{ margin: 0 }}>¹University of Missouri, Columbia, MO</p>
-              <p className="mono">²Levity Turtle LLC</p>
+              <p className="mono" style={{ margin: 0 }}>²Levity Turtle LLC</p>
+              <p className="mono">³Penn State University, University Park, PA</p>
               <p style={{ marginTop: 20 }}>
-                <b>Acknowledgments:</b> Ruairidh Sawers (Penn State), Sergio Perez-Limon (Penn State / NC State), Alejandra Rougon
+                <b>Acknowledgments:</b> Sergio Perez-Limon (Penn State / NC State), Alejandra Rougon
                 (UNAM)
               </p>
             </div>

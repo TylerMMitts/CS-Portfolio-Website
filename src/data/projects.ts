@@ -81,7 +81,7 @@ export const projects: Project[] = [
     pdfUrl: "/assets/DNA_to_Display_talk.pdf",
     pdfTitle: "DNA to Display Talk",
     duration: "",
-    team: "Mentors: Dr. Jagdeep Singh Sidhu, Dr. Erik Amézquita & Mo Akbar",
+    team: "Mentors: Dr. Jagdeep Singh Sidhu, Dr. Erik Amézquita, Mo Akbar & Dr. Ruairidh Sawers",
     status: "Ongoing Research",
   },
   {
@@ -121,7 +121,7 @@ export const projects: Project[] = [
     liveUrl: "/root_pattern/",
     liveLabel: "Explore Interactive Site",
     duration: "",
-    team: "Mentors: Dr. Jagdeep Singh Sidhu & Dr. Erik Amézquita",
+    team: "Mentors: Dr. Jagdeep Singh Sidhu, Dr. Erik Amézquita & Dr. Ruairidh Sawers",
     status: "Research",
   },
   {

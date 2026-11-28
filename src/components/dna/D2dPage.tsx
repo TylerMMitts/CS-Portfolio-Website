@@ -42,8 +42,8 @@ export function D2dPage({ onBack }: { onBack: () => void }) {
             </h1>
             <p style={{ maxWidth: 640, fontSize: 'clamp(17px, 4.4vw, 20px)' }}>
               d2d takes any dataset of images and genotypes from upload to a trained model that draws an organism’s image from
-              its DNA, then scores those images against the real ones. AI agents make the judgement calls; code does everything
-              else.
+              its DNA, then scores those images against the real ones. Every step is automated, with AI agents handling the
+              decisions that would normally need a person.
             </p>
             <p className="mono" style={{ opacity: 0.75, marginTop: 18 }}>
               watch a run ↓
