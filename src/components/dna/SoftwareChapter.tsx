@@ -34,8 +34,8 @@ export function SoftwareChapter() {
         </h2>
         <p style={{ maxWidth: 640, fontSize: 'clamp(17px, 4.4vw, 20px)' }}>
           Choosing what to measure, writing the training jobs, checking the models and scoring the images: d2d, the software
-          I built, ran every step. Handed the raw download instead, it also sorts the files and cleans the X-rays, and lands
-          close behind (r 0.69 vs 0.73). A lab could hand it their own data the same way.
+          I built, ran every step. Handed the raw download instead, it also sorts the files and cleans the X-rays, and comes
+          close. A lab could hand it their own data the same way.
         </p>
         <p className="mono" style={{ opacity: 0.75, marginTop: 18 }}>
           here it is on the raw mouse X-rays ↓
