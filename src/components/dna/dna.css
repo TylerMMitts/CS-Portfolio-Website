@@ -352,6 +352,9 @@
 .d2d .arch-diagram svg { position: absolute; inset: 0; }
 @media (min-width: 860px) {
   .d2d .arch-layout { grid-template-rows: 1fr; grid-template-columns: 1fr 1.1fr; align-items: center; gap: 48px; }
+  /* text sits at the top, level with the start of the diagram, so there's no empty band
+     between the chapter heading and the first stage while the scene scrolls in */
+  .d2d .arch-text { align-self: start; margin-top: clamp(24px, 10vh, 120px); }
   .d2d .arch-stage p { font-size: 17px; }
   .d2d .arch-diagram { height: 100%; }
 }

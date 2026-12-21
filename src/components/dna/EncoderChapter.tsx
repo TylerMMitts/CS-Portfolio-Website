@@ -94,7 +94,8 @@ function drawEncoder(ctx: CanvasRenderingContext2D, w: number, h: number, p: num
 
   // drawing area between the stage text (top) and the legend (bottom)
   const top = overlays ? Math.min(h * 0.42, Math.max(240, h * 0.31)) : 12;
-  const bottom = overlays ? h - Math.max(80, h * 0.11) : h - 12;
+  // phones leave room at the bottom for the legend and the step controls (.pin-bottom)
+  const bottom = overlays ? h - Math.max(80, h * 0.11) - (w <= 720 ? 70 : 0) : h - 12;
   const avail = bottom - top;
 
   // stage 1: the strip
@@ -273,7 +274,9 @@ function drawEncoder(ctx: CanvasRenderingContext2D, w: number, h: number, p: num
     const rowGap = Math.max(4, h * 0.012);
     const gH = Math.min(avail * 0.55, 340);
     const th = (gH - rowGap * 7) / 8;
-    const gy0 = top + avail * 0.42;
+    // starts below the joined list, then settles in the middle of the free space so the
+    // finished grid doesn't leave a gap under the text
+    const gy0 = lerp(top + avail * 0.42, top + Math.max(0, (avail - gH) / 2), smooth(tok, 0.65, 1));
     const pulse = p >= 0.94 ? 1 : 0;
     for (let r = 0; r < 8; r++) {
       for (let c = 0; c < 256; c++) {
@@ -334,7 +337,7 @@ export function EncoderChapter() {
             The DNA becomes <span className="underline-stroke">tokens</span>
           </h2>
           <p>
-            The model can't read DNA letters directly. So a plant's genome goes through four steps. These are the real
+            The model can't read DNA letters directly. So a plant's genome goes through six steps. These are the real
             values for one line of our synthetic population, {raw?.line ?? 'G0819'}, from the trained model.
           </p>
         </div>
@@ -444,7 +447,7 @@ function EncoderScroll({ d, raw }: { d: Prepared; raw: EncoderData }) {
             </div>
           ))}
         </div>
-        <div style={{ position: 'absolute', left: 20, right: 20, bottom: 'max(24px, 5vh)', maxWidth: 1000, marginInline: 'auto' }}>
+        <div className="pin-bottom" style={{ position: 'absolute', left: 20, right: 20, bottom: 'max(24px, 5vh)', maxWidth: 1000, marginInline: 'auto' }}>
           <Legend />
         </div>
       </div>
