@@ -61,13 +61,20 @@ export function ScrubCanvas({ frames, load, heightVh, startCover, endFraction = 
     }
     const ctx = c.getContext('2d');
     if (!ctx) return;
+    // nearest loaded frame at or below the target step, else the nearest above it (frames load
+    // in any order, so a reader who jumps straight to the end may get the late frames first)
+    const target = stepFor(p);
+    let i = target;
+    while (i > 0 && !imgsRef.current[i]) i--;
+    if (!imgsRef.current[i]) {
+      i = target;
+      while (i < imgsRef.current.length - 1 && !imgsRef.current[i]) i++;
+    }
+    const img = imgsRef.current[i];
+    // nothing loaded yet: keep whatever is on the canvas rather than blanking it
+    if (!img) return;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, w, h);
-    // nearest loaded frame at or below the target step
-    let i = stepFor(p);
-    while (i > 0 && !imgsRef.current[i]) i--;
-    const img = imgsRef.current[i];
-    if (!img) return;
     // portrait phones: use most of the width, since there's height to spare
     const endSize = h > w * 1.3 ? Math.min(w * 0.92, h * 0.56) : Math.min(w, h) * endFraction;
     const startSize = startCover ? Math.max(w, h) : endSize;

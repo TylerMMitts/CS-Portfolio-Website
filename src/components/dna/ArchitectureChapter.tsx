@@ -321,7 +321,7 @@ export function ArchitectureChapter() {
         </div>
       </div>
 
-      <div ref={trackRef} className="pin-track" style={{ height: reduced ? 'auto' : '440vh' }}>
+      <div ref={trackRef} className="pin-track" style={{ height: reduced ? 'auto' : '320vh' }}>
         <div className={reduced ? undefined : 'pin'}>
           <div className="arch-layout">
             <div className="arch-text" aria-live="polite">

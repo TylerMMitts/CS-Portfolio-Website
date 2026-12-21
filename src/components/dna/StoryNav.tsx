@@ -4,19 +4,21 @@ import { currentScene, jumpScene, SceneState, stepScene } from './useStepScroll'
 // Wayfinding for the story: a reading-progress bar, a chapter menu, and step controls that
 // appear while the page is inside one of the pinned, step-by-step animations.
 
-export const CHAPTERS: { id: string; label: string }[] = [
-  { id: 'd2d-top', label: 'A root from DNA' },
-  { id: 'd2d-why', label: 'Why an image' },
-  { id: 'd2d-encoder', label: 'Reading the genome' },
-  { id: 'd2d-see', label: 'Learning to see' },
-  { id: 'd2d-arch', label: 'How the pieces fit' },
-  { id: 'd2d-denoise', label: 'Your turn to drive' },
-  { id: 'd2d-accuracy', label: 'Does it work?' },
-  { id: 'd2d-maps', label: 'Where genes act' },
-  { id: 'd2d-mouse', label: 'Not just maize' },
-  { id: 'd2d-software', label: 'The software' },
-  { id: 'd2d-limits', label: "What it can't do yet" },
-  { id: 'd2d-close', label: 'Conclusion' },
+// n is the chapter number printed in each chapter's kicker (the opening has none)
+export const CHAPTERS: { id: string; n: string; label: string }[] = [
+  { id: 'd2d-top', n: '00', label: 'Drawn from DNA' },
+  { id: 'd2d-why', n: '01', label: 'Why an image' },
+  { id: 'd2d-encoder', n: '02', label: 'Reading the genome' },
+  { id: 'd2d-see', n: '03', label: 'Learning to see' },
+  { id: 'd2d-arch', n: '04', label: 'How the pieces fit' },
+  { id: 'd2d-denoise', n: '05', label: 'Your turn to drive' },
+  { id: 'd2d-accuracy', n: '06', label: 'Does it work?' },
+  { id: 'd2d-change', n: '07', label: 'Change one gene' },
+  { id: 'd2d-maps', n: '08', label: 'Where genes act' },
+  { id: 'd2d-mouse', n: '09', label: 'Not just maize' },
+  { id: 'd2d-software', n: '10', label: 'The software' },
+  { id: 'd2d-limits', n: '11', label: "What it can't do yet" },
+  { id: 'd2d-close', n: '12', label: 'Conclusion' },
 ];
 
 // Call `cb` at most once a frame while the page scrolls or resizes
@@ -91,7 +93,7 @@ export function ChapterMenu() {
     <div ref={box} className="chapter-menu">
       <button className="stamp" aria-expanded={open} aria-controls="d2d-chapters" onClick={() => setOpen((o) => !o)}>
         <span className="cm-count">
-          {String(active + 1).padStart(2, '0')}/{CHAPTERS.length}
+          {CHAPTERS[active].n}/{CHAPTERS[CHAPTERS.length - 1].n}
         </span>
         <span className="cm-label">{CHAPTERS[active].label}</span>
         <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden style={{ transform: open ? 'rotate(180deg)' : undefined }}>
@@ -112,7 +114,7 @@ export function ChapterMenu() {
                     jumpTo(c.id);
                   }}
                 >
-                  <span className="mono">{String(i + 1).padStart(2, '0')}</span> {c.label}
+                  <span className="mono">{c.n}</span> {c.label}
                 </a>
               </li>
             ))}

@@ -305,13 +305,14 @@ export function currentScene(): SceneState | null {
   return { step: Math.max(0, Math.min(count, step)), count, busy: animating };
 }
 
-// One step forward or back, as a swipe would
-export function stepScene(d: 1 | -1) {
-  if (!step(d) && d > 0) {
-    // already on the last stop: move on past the scene
-    const at = sceneAt(window.scrollY);
-    if (at) glide(at.end + 3, 450, easeInOut);
-  }
+// One step forward or back, as a swipe would. Returns false when the page isn't in a scene.
+export function stepScene(d: 1 | -1): boolean {
+  if (step(d)) return true;
+  const at = sceneAt(window.scrollY);
+  if (!at) return false;
+  // already on the last stop: move on past the scene
+  if (d > 0) glide(at.end + 3, 450, easeInOut);
+  return true;
 }
 
 // Jump straight to the end of the scene (the finished animation) or back to its start

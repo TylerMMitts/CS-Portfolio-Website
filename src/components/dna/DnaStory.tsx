@@ -71,7 +71,7 @@ export function DnaStory({ onBack }: { onBack: () => void }) {
           <ScrubCanvas
             frames={DENOISE}
             load
-            heightVh={320}
+            heightVh={220}
             startCover
             cutout={`${ASSET}denoise/cutout_bg.png`}
             endFraction={0.66}
@@ -118,10 +118,16 @@ export function DnaStory({ onBack }: { onBack: () => void }) {
                 <br />
                 Display
               </h1>
-              <p className="pull" style={{ fontSize: 'clamp(1.25rem, 4.2vw, 1.9rem)', margin: '14px auto 0', maxWidth: '24ch', textShadow: '0 2px 18px rgb(var(--bg-rgb))' }}>
-                Give an AI nothing but a plant's DNA. Can it draw the plant?
+              <p className="pull" style={{ fontSize: 'clamp(1.25rem, 4.2vw, 1.9rem)', margin: '14px auto 0', maxWidth: '30ch', textShadow: '0 2px 18px rgb(var(--bg-rgb))' }}>
+                Give an AI nothing but an organism's DNA. Can it draw a plant or animal it has never seen?
               </p>
-              <button className="scroll-cue" onClick={() => stepScene(1)}>
+              <button
+                className="scroll-cue"
+                onClick={() => {
+                  // with reduced motion there is no step scene to play: go on to the next chapter
+                  if (!stepScene(1)) document.getElementById('d2d-why')?.scrollIntoView();
+                }}
+              >
                 Scroll to watch
                 <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden>
                   <path d="M4 8l7 7 7-7" stroke="currentColor" strokeWidth="2.4" fill="none" strokeLinecap="round" strokeLinejoin="round" />
@@ -163,16 +169,16 @@ export function DnaStory({ onBack }: { onBack: () => void }) {
             <div className="two-col" style={{ alignItems: 'start' }}>
               <div>
                 <p>
-                  Breeders predict traits from DNA every day. But genomic prediction gives back one number per trait, and only
-                  for traits you decided to measure in advance.
+                  Imaging is slow and costly, so most plants and animals are never imaged. Genomic prediction fills the gap
+                  with one number per trait, and only for traits you decided to measure in advance.
                 </p>
                 <p>
                   <b>The idea:</b> predict the whole image instead. Then any trait can be measured on it later, including traits
-                  nobody planned for.
+                  nobody planned for, and editing the DNA shows where each gene acts.
                 </p>
                 <p>
-                  <b>Why roots:</b> root anatomy (vessels, cortex, air channels) shapes how a plant handles drought and
-                  nutrients, and imaging it means cutting and photographing thousands of roots by hand.
+                  <b>Any images paired with genotypes:</b> this story follows maize root cross-sections, where cutting and
+                  photographing thousands of roots by hand is the bottleneck. Chapter 09 runs the same code on mouse X-rays.
                 </p>
               </div>
               <div style={{ display: 'grid', gap: 30 }}>
@@ -221,7 +227,7 @@ export function DnaStory({ onBack }: { onBack: () => void }) {
             <span className="kicker">03 · Learning to see</span>
             <h2 id="d2d-see-h">Compress the picture first</h2>
             <p style={{ maxWidth: 620 }}>
-              Before it generates anything, the model learns a compressed code for root images, 48× smaller than the image
+              Before it generates anything, the model learns a compressed code for the images, 48× smaller than the image
               itself. Generating in that code is fast enough to run on a laptop.
             </p>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))', gap: 'clamp(16px, 4vw, 40px)', marginTop: 36, alignItems: 'start' }}>
@@ -276,10 +282,10 @@ export function DnaStory({ onBack }: { onBack: () => void }) {
         {/* 8 · The software: d2d sets up any dataset */}
         <SoftwareChapter />
 
-        {/* 10 · Limits */}
+        {/* 11 · Limits */}
         <section className="ch" id="d2d-limits" aria-labelledby="d2d-limits-h">
           <div className="wrap">
-            <span className="kicker">10 · Limits</span>
+            <span className="kicker">11 · Limits</span>
             <h2 id="d2d-limits-h">What it can't do yet</h2>
             <div className="limits">
               {LIMITS.map((l) => (
@@ -295,13 +301,18 @@ export function DnaStory({ onBack }: { onBack: () => void }) {
         {/* 11 · Close */}
         <section className="ch field-gold" id="d2d-close" aria-labelledby="d2d-close-h">
           <div className="wrap narrow">
-            <span className="kicker">11 · Conclusion</span>
+            <span className="kicker">12 · Conclusion</span>
             <h2 id="d2d-close-h" className="visually-hidden">
               Summary and credits
             </h2>
-            <p className="pull" style={{ fontSize: 'clamp(1.8rem, 5.5vw, 3rem)', maxWidth: '22ch' }}>
-              From DNA to an image you can measure, for traits you haven't thought of yet, in a plant root or a mouse.
+            <p className="pull" style={{ fontSize: 'clamp(1.8rem, 5.5vw, 3rem)', maxWidth: '24ch' }}>
+              From DNA alone, it draws images of plants and animals it never saw, and editing the DNA shows where genes act.
             </p>
+            <ul className="close-points">
+              <li>It trails GBLUP on simple traits but wins where genes interact (0.89 vs 0.51).</li>
+              <li>Swapping a gene shows which tissue it changes: 12 of 14 designed genes point to the right one.</li>
+              <li>Any trait can be measured on the image later, including ones nobody planned for.</li>
+            </ul>
             <div style={{ marginTop: 40 }}>
               <p style={{ fontSize: 20, marginBottom: 6 }}>
                 <b>Tyler Mitts</b>¹ · Jagdeep Sidhu¹ · Erik Amezquita¹ · Mo Akbar² · Ruairidh Sawers³
@@ -360,7 +371,7 @@ const LIMITS = [
   },
   {
     title: 'Simple traits favour the standard method',
-    body: 'GBLUP is still ahead on five of the six simulated traits. The model pulls ahead where genes interact.',
+    body: 'GBLUP is still ahead on five of the six simulated traits, and on the 495 sealed test lines the mean r is 0.81 against 0.85 for GBLUP. The model pulls ahead where genes interact.',
   },
   {
     title: 'Maps show what the model learned',

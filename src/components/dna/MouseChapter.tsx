@@ -37,6 +37,7 @@ export function MouseChapter() {
   const [pair, setPair] = useState(0);
   const [split, setSplit] = useState(50);
   const endRef = useRef<HTMLParagraphElement>(null);
+  const startRef = useRef<HTMLParagraphElement>(null);
 
   const traits: ScatterTrait[] = useMemo(
     () =>
@@ -57,7 +58,7 @@ export function MouseChapter() {
     <section ref={ref} className="field-blue" id="d2d-mouse" aria-labelledby="d2d-mouse-h">
       <div className="ch" style={{ paddingBottom: '6vh' }}>
         <div className="wrap">
-          <span className="kicker">08 · Not just maize</span>
+          <span className="kicker">09 · Not just maize</span>
           <h2 id="d2d-mouse-h">The method doesn't know it's looking at plants</h2>
           <p style={{ maxWidth: 640 }}>
             Same pipeline, different organism, different kind of image: skeletal X-rays of mice.
@@ -69,17 +70,27 @@ export function MouseChapter() {
       <ScrubCanvas
         frames={FRAMES}
         load={near}
-        heightVh={340}
+        heightVh={200}
+        stops={[0, 1]}
+        stepMs={2400}
         endFraction={0.78}
         invert
         label="Noise turning into a mouse X-ray generated for a held-out mouse, shown film-negative"
         onProgress={(p) => {
           if (endRef.current) endRef.current.style.opacity = String(Math.max(0, (p - 0.8) / 0.2));
+          if (startRef.current) startRef.current.style.opacity = String(Math.max(0, 1 - p / 0.12));
         }}
       >
         <p
+          ref={startRef}
+          className="mono pin-cap pin-bottom"
+          style={{ position: 'absolute', left: 20, right: 20, bottom: 'max(24px, 5vh)', margin: 0, textAlign: 'center', color: 'var(--paper)' }}
+        >
+          Random noise, and one mouse's genotype. Scroll to watch it drawn.
+        </p>
+        <p
           ref={endRef}
-          className="mono"
+          className="mono pin-cap pin-bottom"
           style={{ position: 'absolute', left: 20, right: 20, bottom: 'max(24px, 5vh)', margin: 0, textAlign: 'center', opacity: 0, color: 'var(--paper)' }}
         >
           A held-out mouse, drawn from its genotype alone.
@@ -127,7 +138,15 @@ export function MouseChapter() {
             </figure>
           )}
 
-          <div className="two-col" style={{ alignItems: 'start', marginTop: 64 }}>
+          <p className="note-honest" style={{ maxWidth: 680, marginTop: 48 }}>
+            Accuracy is close to standard genomic prediction (mean r {fx(data?.mean_r_generated, 0.69)} vs{' '}
+            {fx(data?.mean_r_genomic_prediction, 0.73)} over eight traits), and most of what can be predicted comes from each
+            mouse's sex and imaging month, not the knocked-out gene. The point is that the same pipeline runs end to end on a new
+            organism.
+          </p>
+          <details className="more">
+            <summary>The data, accuracy per trait, and where the signal comes from</summary>
+          <div className="two-col" style={{ alignItems: 'start', marginTop: 24 }}>
             <div>
               <h3>The data, briefly</h3>
               <ul style={{ paddingLeft: 20 }}>
@@ -151,7 +170,7 @@ export function MouseChapter() {
             <div>{traits.length > 0 && <Scatter traits={traits} baseName="genomic prediction" idLabel="mouse" xLabel={() => 'true value (standardised)'} />}</div>
           </div>
 
-          <div style={{ marginTop: 64, maxWidth: 760 }}>
+          <div style={{ marginTop: 40, maxWidth: 760 }}>
             <h3>Where the signal comes from</h3>
             <p className="note-honest">
               Most of what can be predicted about these mice comes from their sex and when they were imaged, not from the
@@ -195,10 +214,10 @@ export function MouseChapter() {
               ))}
             </dl>
             <p style={{ marginTop: 24 }}>
-              The point is that the same pipeline runs end to end on a new organism and matches the standard baseline. It is not
-              a claim about what specific knockouts do.
+              This is not a claim about what specific knockouts do.
             </p>
           </div>
+          </details>
         </div>
       </div>
     </section>

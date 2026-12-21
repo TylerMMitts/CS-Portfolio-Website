@@ -77,7 +77,8 @@ function drawEncoder(ctx: CanvasRenderingContext2D, w: number, h: number, p: num
   readTheme(ctx.canvas);
   const mono = getComputedStyle(ctx.canvas).getPropertyValue('--f-mono') || 'monospace';
   ctx.font = `12px ${mono}`;
-  const mx = Math.max(16, w * 0.05);
+  // wide screens keep clear of the step controls on the right edge (.scene-ctl, about 70px)
+  const mx = Math.max(16, w * 0.05, overlays && w > 720 ? 84 : 0);
   const fullW = Math.min(w - mx * 2, 1000);
   const x0 = (w - fullW) / 2;
   const n = raw.n_snps;
@@ -94,7 +95,7 @@ function drawEncoder(ctx: CanvasRenderingContext2D, w: number, h: number, p: num
 
   // drawing area between the stage text (top) and the legend (bottom)
   // below the step text, which runs to four lines on phones
-  const top = overlays ? Math.min(h * 0.42, Math.max(w <= 720 ? 280 : 240, h * 0.31)) : 12;
+  const top = overlays ? Math.min(h * 0.42, Math.max(w <= 720 ? 300 : 240, h * 0.31)) : 12;
   // phones leave room at the bottom for the legend and the step controls (.pin-bottom)
   const bottom = overlays ? h - Math.max(80, h * 0.11) - (w <= 720 ? 70 : 0) : h - 12;
   const avail = bottom - top;
@@ -294,7 +295,8 @@ function drawEncoder(ctx: CanvasRenderingContext2D, w: number, h: number, p: num
   ctx.globalAlpha = 1;
 }
 
-const ENCODER_STOPS = [0, 0.25, 0.41, 0.63, 0.78, 1];
+// four swipes: the strip; windows to numbers; relatedness and the joined list; tokens
+const ENCODER_STOPS = [0, 0.41, 0.78, 1];
 
 const STAGES = [
   {
@@ -302,18 +304,16 @@ const STAGES = [
     title: '10,000 SNPs',
     body: 'Each SNP is a spot where plants differ, written as 0, 1 or 2 copies of one version. Any genotyped population can be written this way.',
   },
-  { at: 0.11, title: 'Cut into 50 windows', body: 'The SNPs are cut, in genome order, into 50 windows of 200 neighbours. No window crosses a chromosome.' },
   {
-    at: 0.27,
-    title: '4 numbers per window',
-    body: "Each window has its own small learned map to 4 numbers, and a gate (the dot) that shuts it if it doesn't help. Here 49 of 50 stay open.",
+    at: 0.11,
+    title: '50 windows, 4 numbers each',
+    body: "50 windows of 200 neighbouring SNPs, in genome order. Each becomes 4 learned numbers, behind a gate (the dot) that shuts if the window doesn't help: 49 of 50 stay open.",
   },
   {
     at: 0.47,
-    title: '32 PCs for relatedness',
-    body: 'Separately, principal components of the whole genome give 32 numbers that capture how this line is related to the others.',
+    title: '+ 32 numbers for relatedness',
+    body: "Principal components of the whole genome add 32 numbers for how this line is related to the others. Joined to the windows' 200: one list of 232.",
   },
-  { at: 0.64, title: 'Joined into one list', body: 'The 32 PCs and the 50 × 4 window numbers are joined end to end: 232 numbers.' },
   { at: 0.8, title: '8 tokens × 256 numbers', body: 'A small neural network turns those 232 numbers into the 8 tokens the image model reads.' },
 ];
 
@@ -338,7 +338,7 @@ export function EncoderChapter() {
             The DNA becomes <span className="underline-stroke">tokens</span>
           </h2>
           <p>
-            The model can't read DNA letters directly. So a plant's genome goes through six steps. These are the real
+            The model can't read DNA letters directly. So a plant's genome goes through four steps. These are the real
             values for one line of our synthetic population, {raw?.line ?? 'G0819'}, from the trained model.
           </p>
         </div>
@@ -429,7 +429,7 @@ function EncoderScroll({ d, raw }: { d: Prepared; raw: EncoderData }) {
   }, []);
 
   return (
-    <div ref={trackRef} className="pin-track" style={{ height: '600vh' }}>
+    <div ref={trackRef} className="pin-track" style={{ height: '320vh' }}>
       <div className="pin">
         <canvas
           ref={canvasRef}
@@ -459,7 +459,7 @@ function EncoderScroll({ d, raw }: { d: Prepared; raw: EncoderData }) {
 // Reduced motion: the same drawing, as four still panels
 function EncoderStills({ d, raw }: { d: Prepared; raw: EncoderData }) {
   const refs = useRef<(HTMLCanvasElement | null)[]>([]);
-  const ps = [0.05, 0.25, 0.41, 0.62, 0.78, 1];
+  const ps = [0.05, 0.41, 0.78, 1];
   useEffect(() => {
     refs.current.forEach((c, i) => {
       if (!c) return;

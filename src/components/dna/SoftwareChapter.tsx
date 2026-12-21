@@ -1,7 +1,7 @@
 import { D2dAd } from './D2dAd';
 import { ResultsShowcase } from './D2dShowcase';
 
-// Chapter 09: d2d, the software around the model, told as an animated advert built from a
+// Chapter 10: d2d, the software around the model, told as an animated advert built from a
 // replica of its real dashboard, then what its Results pages produce and what makes it practical.
 
 export const FEATURES = [
@@ -28,7 +28,7 @@ export function SoftwareChapter() {
   return (
     <section className="ch sw" id="d2d-software" aria-labelledby="d2d-sw-h" style={{ paddingBottom: 0 }}>
       <div className="wrap">
-        <span className="kicker">09 · The software</span>
+        <span className="kicker">10 · The software</span>
         <h2 id="d2d-sw-h" className="sw-hook">
           That mouse model? <em>The software built it.</em>
         </h2>
@@ -45,12 +45,13 @@ export function SoftwareChapter() {
       <D2dAd dataset="mouse" />
 
       <div className="wrap" style={{ paddingTop: 'clamp(48px, 8vh, 96px)' }}>
-        <ResultsShowcase whatIf={false} />
-
-        <div className="sw-rule" />
         <span className="sw-label">Built for any lab</span>
         <h3>Hand it a folder. It works out the rest.</h3>
         <Features />
+        <details className="more" style={{ marginTop: 28 }}>
+          <summary>What its results pages show</summary>
+          <ResultsShowcase whatIf={false} />
+        </details>
         <p style={{ marginTop: 22 }}>
           <a className="stamp" href="/d2d">
             More on d2d →
