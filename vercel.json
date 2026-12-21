@@ -1,5 +1,11 @@
 {
   "rewrites": [
     { "source": "/((?!assets/|root_pattern/|d2d/).*)", "destination": "/index.html" }
+  ],
+  "headers": [
+    {
+      "source": "/dna-story-preview(.*)",
+      "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }]
+    }
   ]
 }
