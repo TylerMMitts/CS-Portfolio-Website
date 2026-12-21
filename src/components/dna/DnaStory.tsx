@@ -12,6 +12,8 @@ import { MouseChapter } from './MouseChapter';
 import { SoftwareChapter } from './SoftwareChapter';
 import { MusicToggle } from './MusicToggle';
 import { useFonts, usePageShell } from './shell';
+import { ChapterMenu, ProgressBar, SceneControls } from './StoryNav';
+import { stepScene } from './useStepScroll';
 
 // Credit line for the background track, shown in the footer once a track is added.
 // Fill in when a licensed track (CC0 / royalty-free / CC-BY) has been chosen.
@@ -42,24 +44,30 @@ export function DnaStory({ onBack }: { onBack: () => void }) {
         </filter>
       </svg>
       <div className="d2d-grain" aria-hidden />
+      <ProgressBar />
 
       <div className="topbar">
-        <a
-          href="/"
-          className="stamp"
-          onClick={(e) => {
-            e.preventDefault();
-            onBack();
-          }}
-        >
-          ← Portfolio
-        </a>
+        <div className="topbar-left">
+          <a
+            href="/"
+            className="stamp"
+            aria-label="Back to portfolio"
+            onClick={(e) => {
+              e.preventDefault();
+              onBack();
+            }}
+          >
+            ←<span className="hide-s"> Portfolio</span>
+          </a>
+          <ChapterMenu />
+        </div>
         <MusicToggle />
       </div>
+      <SceneControls />
 
       <main>
         {/* 0 · Cold open */}
-        <section aria-labelledby="d2d-title" style={{ position: 'relative' }}>
+        <section id="d2d-top" aria-labelledby="d2d-title" style={{ position: 'relative' }}>
           <ScrubCanvas
             frames={DENOISE}
             load
@@ -110,12 +118,19 @@ export function DnaStory({ onBack }: { onBack: () => void }) {
                 <br />
                 Display
               </h1>
-              <p className="pull" style={{ fontSize: 'clamp(1.25rem, 4.2vw, 1.9rem)', margin: '14px auto 0', maxWidth: '26ch', textShadow: '0 2px 18px rgb(var(--bg-rgb))' }}>
-                Generating images of anatomy directly from DNA.
+              <p className="pull" style={{ fontSize: 'clamp(1.25rem, 4.2vw, 1.9rem)', margin: '14px auto 0', maxWidth: '24ch', textShadow: '0 2px 18px rgb(var(--bg-rgb))' }}>
+                Give an AI nothing but a plant's DNA. Can it draw the plant?
               </p>
+              <button className="scroll-cue" onClick={() => stepScene(1)}>
+                Scroll to watch
+                <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden>
+                  <path d="M4 8l7 7 7-7" stroke="currentColor" strokeWidth="2.4" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+              </button>
             </div>
             <div
               ref={endRef}
+              className="pin-bottom-pad"
               style={{
                 position: 'absolute',
                 left: 0,
@@ -261,10 +276,26 @@ export function DnaStory({ onBack }: { onBack: () => void }) {
         {/* 8 · The software: d2d sets up any dataset */}
         <SoftwareChapter />
 
-        {/* 9 · Close */}
-        <section className="ch field-gold" aria-labelledby="d2d-close-h">
+        {/* 10 · Limits */}
+        <section className="ch" id="d2d-limits" aria-labelledby="d2d-limits-h">
+          <div className="wrap">
+            <span className="kicker">10 · Limits</span>
+            <h2 id="d2d-limits-h">What it can't do yet</h2>
+            <div className="limits">
+              {LIMITS.map((l) => (
+                <div key={l.title} className="limit">
+                  <h3>{l.title}</h3>
+                  <p>{l.body}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* 11 · Close */}
+        <section className="ch field-gold" id="d2d-close" aria-labelledby="d2d-close-h">
           <div className="wrap narrow">
-            <span className="kicker">10 · That's the story</span>
+            <span className="kicker">11 · Conclusion</span>
             <h2 id="d2d-close-h" className="visually-hidden">
               Summary and credits
             </h2>
@@ -317,6 +348,25 @@ export function DnaStory({ onBack }: { onBack: () => void }) {
     </div>
   );
 }
+
+const LIMITS = [
+  {
+    title: "DNA isn't the whole story",
+    body: 'A root also depends on soil, water, nutrients and how it was grown, which the model never sees. Two plants with the same DNA can look different, and that part of the variation cannot be predicted from DNA by any model.',
+  },
+  {
+    title: 'Real plants are the hard test',
+    body: 'On real MexMAGIC roots, accuracy for unseen plants is not above chance yet (27 held-out genotypes). That is why the accuracy test uses a simulated population whose genes we designed.',
+  },
+  {
+    title: 'Simple traits favour the standard method',
+    body: 'GBLUP is still ahead on five of the six simulated traits. The model pulls ahead where genes interact.',
+  },
+  {
+    title: 'Maps show what the model learned',
+    body: 'The gene-swap maps show what the model is sensitive to. On real plants that is a lead to test, not proven biology.',
+  },
+];
 
 // thumbnails shrink on phones so the DNA to Display row (3 images, 2 arrows) fits on one line
 const THUMB = 'clamp(64px, 19vw, 96px)';

@@ -287,3 +287,42 @@ export function useStepScroll(ref: RefObject<HTMLElement>, stops: number[] | und
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ref, key, ms, enabled]);
 }
+
+// ---------- for on-screen controls (SceneControls) ----------
+
+export interface SceneState {
+  step: number; // how many steps of this scene have been played (0..count)
+  count: number; // steps in the scene
+  busy: boolean; // a glide is running
+}
+
+// The scene the page is in right now, if any
+export function currentScene(): SceneState | null {
+  const at = sceneAt(window.scrollY);
+  if (!at) return null;
+  const count = at.s.stops.length - 1;
+  const step = at.s.stops.filter((v) => v <= at.p + 0.004).length - 1;
+  return { step: Math.max(0, Math.min(count, step)), count, busy: animating };
+}
+
+// One step forward or back, as a swipe would
+export function stepScene(d: 1 | -1) {
+  if (!step(d) && d > 0) {
+    // already on the last stop: move on past the scene
+    const at = sceneAt(window.scrollY);
+    if (at) glide(at.end + 3, 450, easeInOut);
+  }
+}
+
+// Jump straight to the end of the scene (the finished animation) or back to its start
+export function jumpScene(to: 'end' | 'start') {
+  const at = sceneAt(window.scrollY);
+  if (!at) return;
+  cancelAnimationFrame(raf);
+  animating = false;
+  pending = 0;
+  const y = to === 'end' ? at.end + 3 : at.start;
+  window.scrollTo(0, y);
+  lastY = y;
+  holdAt(y, 250);
+}
