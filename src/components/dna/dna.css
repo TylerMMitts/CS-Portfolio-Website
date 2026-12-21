@@ -666,6 +666,7 @@
   .d2d .scene-ctl.idle .sc-next { animation: none; }
   .d2d .pin-bottom { bottom: 76px !important; }
   .d2d .pin-bottom-pad { padding-bottom: 76px !important; }
+  .d2d .arch-layout { padding-bottom: 72px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .d2d .scene-ctl.idle .sc-next { animation: none; }
@@ -688,3 +689,9 @@
 .d2d .limit { border-left: 3px solid var(--accent); padding: 2px 0 2px 18px; }
 .d2d .limit h3 { margin: 0 0 6px; font-size: var(--h3); }
 .d2d .limit p { margin: 0; opacity: 0.9; }
+
+/* phones: the slider stays on screen while the root image is in view, so you can drag and watch */
+@media (max-width: 720px) {
+  .d2d .denoise-labels { font-size: 12px; white-space: nowrap; }
+  .d2d .denoise-ctl { position: sticky; bottom: 0; z-index: 4; background: rgb(var(--bg-rgb) / 0.92); backdrop-filter: blur(6px); margin-inline: -20px; padding: 2px 20px max(10px, env(safe-area-inset-bottom)); }
+}

@@ -93,7 +93,8 @@ function drawEncoder(ctx: CanvasRenderingContext2D, w: number, h: number, p: num
   const tok = smooth(p, 0.81, 0.94); // -> tokens
 
   // drawing area between the stage text (top) and the legend (bottom)
-  const top = overlays ? Math.min(h * 0.42, Math.max(240, h * 0.31)) : 12;
+  // below the step text, which runs to four lines on phones
+  const top = overlays ? Math.min(h * 0.42, Math.max(w <= 720 ? 280 : 240, h * 0.31)) : 12;
   // phones leave room at the bottom for the legend and the step controls (.pin-bottom)
   const bottom = overlays ? h - Math.max(80, h * 0.11) - (w <= 720 ? 70 : 0) : h - 12;
   const avail = bottom - top;

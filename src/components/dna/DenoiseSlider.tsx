@@ -63,7 +63,7 @@ export function DenoiseSlider() {
           </figure>
         </div>
 
-        <div style={{ marginTop: 22 }}>
+        <div className="denoise-ctl" style={{ marginTop: 22 }}>
           <label htmlFor="d2d-step" className="visually-hidden">
             Denoising step
           </label>
@@ -77,7 +77,7 @@ export function DenoiseSlider() {
             onChange={(e) => setStep(Number(e.target.value))}
             aria-valuetext={`step ${step} of 50`}
           />
-          <div className="mono" style={{ display: 'flex', justifyContent: 'space-between', gap: 12 }}>
+          <div className="mono denoise-labels" style={{ display: 'flex', justifyContent: 'space-between', gap: 12 }}>
             <span>random noise</span>
             <span style={{ color: 'var(--accent)' }}>step {step} / 50</span>
             <span>generated root</span>
