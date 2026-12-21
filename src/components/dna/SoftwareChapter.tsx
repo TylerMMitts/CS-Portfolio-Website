@@ -33,9 +33,9 @@ export function SoftwareChapter() {
           That mouse model? <em>The software built it.</em>
         </h2>
         <p style={{ maxWidth: 640, fontSize: 'clamp(17px, 4.4vw, 20px)' }}>
-          Sorting the files, cleaning the X-rays, choosing what to measure, writing the training jobs, checking the models and
-          scoring the images: d2d, the software I built, did every step from the raw download alone. A lab could hand it their
-          own data the same way.
+          Choosing what to measure, writing the training jobs, checking the models and scoring the images: d2d, the software
+          I built, ran every step. Handed the raw download instead, it also sorts the files and cleans the X-rays, and lands
+          close behind (r 0.69 vs 0.73). A lab could hand it their own data the same way.
         </p>
         <p className="mono" style={{ opacity: 0.75, marginTop: 18 }}>
           here it is on the raw mouse X-rays ↓

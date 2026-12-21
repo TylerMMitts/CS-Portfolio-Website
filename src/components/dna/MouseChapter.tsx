@@ -101,7 +101,7 @@ export function MouseChapter() {
         <div className="wrap">
           <h3>Real or drawn? Drag to compare</h3>
           <p style={{ maxWidth: 620 }}>
-            Six held-out mice. Left of the line is the real X-ray; right is the model's drawing of that mouse from its genotype
+            Six held-out mice, picked as typical rather than best. Left of the line is the real X-ray; right is the model's drawing of that mouse from its genotype
             alone. None of these mice was used in training.
           </p>
           <div className="chips" role="tablist" aria-label="Mouse">
@@ -139,8 +139,8 @@ export function MouseChapter() {
           )}
 
           <p className="note-honest" style={{ maxWidth: 680, marginTop: 48 }}>
-            Accuracy is close to standard genomic prediction (mean r {fx(data?.mean_r_generated, 0.69)} vs{' '}
-            {fx(data?.mean_r_genomic_prediction, 0.73)} over eight traits), and most of what can be predicted comes from each
+            Accuracy is close to standard genomic prediction (mean r {fx(data?.mean_r_generated, 0.74)} vs{' '}
+            {fx(data?.mean_r_genomic_prediction, 0.77)} over eight traits), and most of what can be predicted comes from each
             mouse's sex and imaging month, not the knocked-out gene. The point is that the same pipeline runs end to end on a new
             organism.
           </p>
@@ -151,8 +151,8 @@ export function MouseChapter() {
               <h3>The data, briefly</h3>
               <ul style={{ paddingLeft: 20 }}>
                 <li>
-                  {(data?.n_images_in ?? 8819).toLocaleString()} mouse X-rays from the International Mouse Phenotyping
-                  Consortium (IMPC), as downloaded. {(data?.n_mice ?? 8807).toLocaleString()} were kept, one per mouse.
+                  {(data?.n_mice ?? 8798).toLocaleString()} mouse X-rays from the International Mouse Phenotyping Consortium
+                  (IMPC), one per mouse.
                 </li>
                 <li>
                   Instead of 43,788 inherited DNA markers, each mouse's genotype is which of 718 genes was knocked out, plus
@@ -162,9 +162,9 @@ export function MouseChapter() {
               </ul>
               <h3 style={{ marginTop: 32 }}>Accuracy</h3>
               <p>
-                Eight traits measured on the images, scored on {data?.validation_mice ?? 741} held-out mice. Generated images
-                reach r {fx(data?.r_min, 0.42)} to {fx(data?.r_max, 0.94)} (mean {fx(data?.mean_r_generated, 0.69)}); the
-                genomic-prediction baseline averages {fx(data?.mean_r_genomic_prediction, 0.73)}.
+                Eight traits measured on the images, scored on {data?.validation_mice ?? 728} held-out mice. Generated images
+                reach r {fx(data?.r_min, 0.44)} to {fx(data?.r_max, 0.91)} (mean {fx(data?.mean_r_generated, 0.74)}); the
+                genomic-prediction baseline averages {fx(data?.mean_r_genomic_prediction, 0.77)}.
               </p>
             </div>
             <div>{traits.length > 0 && <Scatter traits={traits} baseName="genomic prediction" idLabel="mouse" xLabel={() => 'true value (standardised)'} />}</div>
