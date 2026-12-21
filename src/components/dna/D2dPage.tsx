@@ -63,7 +63,7 @@ export function D2dPage({ onBack }: { onBack: () => void }) {
             <h2 className="sw-h2">What makes it practical</h2>
             <Features />
             <p style={{ marginTop: 36 }}>
-              <a className="stamp" href="/dna-story-preview">
+              <a className="stamp" href="/dna-to-display">
                 The research behind it →
               </a>
             </p>

@@ -30,7 +30,8 @@ function routeFromPath(pathname: string): { view: View; projectId: number | null
   const slug = pathname.replace(/^\/+|\/+$/g, '');
   if (slug === '') return { view: 'portfolio', projectId: null };
   if (slug.toLowerCase() === 'projects') return { view: 'projects', projectId: null };
-  if (slug.toLowerCase() === STORY_PREVIEW_SLUG) return { view: 'story', projectId: null };
+  // dev server only: deployed builds don't serve the preview (falls through to the portfolio)
+  if (import.meta.env.DEV && slug.toLowerCase() === STORY_PREVIEW_SLUG) return { view: 'story', projectId: null };
   if (slug.toLowerCase() === D2D_SLUG) return { view: 'd2d', projectId: null };
   const project = getProjectBySlug(slug);
   if (project) return { view: 'project', projectId: project.id };
