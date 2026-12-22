@@ -1,6 +1,7 @@
-import { useRef, useState } from 'react';
+import { useRef, useState, type ReactNode } from 'react';
 import { ASSET, clamp, frameUrls, lerp, smooth, useFrames, useNear, useReducedMotion, useScrollProgress } from './hooks';
 import { useStepScroll } from './useStepScroll';
+import { Kicker, useChapterNo } from './variant';
 
 const LATENT = frameUrls('latent');
 
@@ -62,7 +63,14 @@ function focusAt(p: number): [number, number] {
   return [lerp(prev.focus[0], cur[0], t), lerp(prev.focus[1], cur[1], t)];
 }
 
-export function ArchitectureChapter() {
+// intro: extra content under the chapter's opening line (the merged story version puts
+// "Learning to see" here)
+export function ArchitectureChapter({ intro }: { intro?: ReactNode } = {}) {
+  // chapter references follow this version's numbering; without "Learning to see" the
+  // autoencoder is introduced in this chapter's intro
+  const encNo = useChapterNo('d2d-encoder');
+  const seeNo = useChapterNo('d2d-see');
+  const cite = (t: string) => t.replace('chapter 02', `chapter ${encNo}`).replace('from chapter 03', seeNo ? `from chapter ${seeNo}` : 'above');
   const ref = useRef<HTMLElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
   const boxRef = useRef<HTMLDivElement>(null);
@@ -315,9 +323,10 @@ export function ArchitectureChapter() {
     <section ref={ref} id="d2d-arch" aria-labelledby="d2d-arch-h">
       <div className="ch" style={{ paddingBottom: '4vh' }}>
         <div className="wrap narrow">
-          <span className="kicker">04 · How the pieces fit</span>
+          <Kicker id="d2d-arch">How the pieces fit</Kicker>
           <h2 id="d2d-arch-h">Four models, working together</h2>
           <p>Follow one plant's DNA through the whole system, from genome to a picture you can measure.</p>
+          {intro}
         </div>
       </div>
 
@@ -331,7 +340,7 @@ export function ArchitectureChapter() {
                     {i < 4 ? `Model ${i + 1} of 4` : 'All together'}
                   </span>
                   <h3 style={{ margin: '4px 0 6px' }}>{s.title}</h3>
-                  <p style={{ margin: 0 }}>{s.body}</p>
+                  <p style={{ margin: 0 }}>{cite(s.body)}</p>
                 </div>
               ))}
             </div>

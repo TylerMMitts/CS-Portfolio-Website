@@ -1,25 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { currentScene, jumpScene, SceneState, stepScene } from './useStepScroll';
+import { useChapters } from './variant';
 
 // Wayfinding for the story: a reading-progress bar, a chapter menu, and step controls that
 // appear while the page is inside one of the pinned, step-by-step animations.
-
-// n is the chapter number printed in each chapter's kicker (the opening has none)
-export const CHAPTERS: { id: string; n: string; label: string }[] = [
-  { id: 'd2d-top', n: '00', label: 'Drawn from DNA' },
-  { id: 'd2d-why', n: '01', label: 'Why an image' },
-  { id: 'd2d-encoder', n: '02', label: 'Reading the genome' },
-  { id: 'd2d-see', n: '03', label: 'Learning to see' },
-  { id: 'd2d-arch', n: '04', label: 'How the pieces fit' },
-  { id: 'd2d-denoise', n: '05', label: 'Your turn to drive' },
-  { id: 'd2d-accuracy', n: '06', label: 'Does it work?' },
-  { id: 'd2d-change', n: '07', label: 'Change one gene' },
-  { id: 'd2d-maps', n: '08', label: 'Where genes act' },
-  { id: 'd2d-mouse', n: '09', label: 'Not just maize' },
-  { id: 'd2d-software', n: '10', label: 'The software' },
-  { id: 'd2d-limits', n: '11', label: "What it can't do yet" },
-  { id: 'd2d-close', n: '12', label: 'Conclusion' },
-];
 
 // Call `cb` at most once a frame while the page scrolls or resizes
 function useOnScroll(cb: () => void) {
@@ -65,13 +49,15 @@ const jumpTo = (id: string) => {
 };
 
 export function ChapterMenu() {
+  // per story version; n is the number printed in each chapter's kicker
+  const chapters = useChapters();
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(0);
   const box = useRef<HTMLDivElement>(null);
   useOnScroll(() => {
     const y = window.innerHeight * 0.4;
     let a = 0;
-    CHAPTERS.forEach((c, i) => {
+    chapters.forEach((c, i) => {
       const el = document.getElementById(c.id);
       if (el && el.getBoundingClientRect().top <= y) a = i;
     });
@@ -93,9 +79,9 @@ export function ChapterMenu() {
     <div ref={box} className="chapter-menu">
       <button className="stamp" aria-expanded={open} aria-controls="d2d-chapters" onClick={() => setOpen((o) => !o)}>
         <span className="cm-count">
-          {CHAPTERS[active].n}/{CHAPTERS[CHAPTERS.length - 1].n}
+          {chapters[active].n}/{chapters[chapters.length - 1].n}
         </span>
-        <span className="cm-label">{CHAPTERS[active].label}</span>
+        <span className="cm-label">{chapters[active].label}</span>
         <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden style={{ transform: open ? 'rotate(180deg)' : undefined }}>
           <path d="M2 4l4 4 4-4" stroke="currentColor" strokeWidth="1.8" fill="none" strokeLinecap="round" />
         </svg>
@@ -103,7 +89,7 @@ export function ChapterMenu() {
       {open && (
         <nav id="d2d-chapters" aria-label="Chapters">
           <ol>
-            {CHAPTERS.map((c, i) => (
+            {chapters.map((c, i) => (
               <li key={c.id}>
                 <a
                   href={`#${c.id}`}

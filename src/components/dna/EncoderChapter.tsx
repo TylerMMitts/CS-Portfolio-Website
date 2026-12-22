@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef } from 'react';
 import { ASSET, lerp, smooth, useJson, useNear, useReducedMotion, useScrollProgress } from './hooks';
 import { useStepScroll } from './useStepScroll';
+import { Kicker, useVariant } from './variant';
 
 // Real values for one line of the synthetic (RIL) population, from the trained window encoder:
 // its SNP dosages, the 50 windows of 200 SNPs with each window's 4 learned features and gate,
@@ -15,6 +16,16 @@ interface EncoderData {
   windows: { a: number; b: number; chr: number; gate: number; f: number[] }[];
   pcs: number[];
   tokens: number[][];
+  // LD version only: the population's LD blocks (ld_blocks.json), as SNP index ranges in genome order
+  ld?: { a: number; b: number }[];
+}
+
+// The LD blocks d2d cuts in this population (r^2 >= 0.5 with the block's first SNP, per
+// chromosome, on the model's training lines). No trained model used them: they are drawn
+// beside the even windows the model did use.
+interface LdBlocks {
+  r2: number;
+  blocks: { a: number; b: number; chr: number }[];
 }
 
 const hexRgb = (h: string) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
@@ -102,7 +113,8 @@ function drawEncoder(ctx: CanvasRenderingContext2D, w: number, h: number, p: num
 
   // stage 1: the strip
   const bandH = Math.min(avail * 0.3, 140);
-  const bandY = top + avail * 0.3 - bandH / 2;
+  // the LD version's two bars sit above the strip: on phones, move it down clear of the step text
+  const bandY = top + avail * 0.3 - bandH / 2 + (raw.ld && overlays && w <= 720 ? 44 : 0);
   const stripRect = (i: number): Rect => [
     x0 + (raw.windows[i].a / n) * fullW,
     bandY,
@@ -165,6 +177,28 @@ function drawEncoder(ctx: CanvasRenderingContext2D, w: number, h: number, p: num
         ctx.fillText(`w${i + 1}`, rx + 3, ry - 4);
       }
     });
+    // LD version: the real LD blocks above the strip, with the even windows the model used
+    if (raw.ld && split < 1) {
+      const barH = 7;
+      const bars: [string, { a: number; b: number }[], number[]][] = [
+        [`${raw.ld.length} LD blocks`, raw.ld, GOLD],
+        [`${nw} even windows (used by this model)`, raw.windows, FG],
+      ];
+      bars.forEach(([label, segs, col], r) => {
+        const y = bandY - 46 + r * 24;
+        segs.forEach((s, k) => {
+          ctx.globalAlpha = (1 - split) * (k % 2 ? 0.45 : 0.95);
+          ctx.fillStyle = rgb(col);
+          ctx.fillRect(x0 + (s.a / n) * fullW, y, Math.max(1, ((s.b - s.a + 1) / n) * fullW - 1), barH);
+        });
+        if (overlays) {
+          ctx.globalAlpha = (1 - split) * 0.9;
+          ctx.fillStyle = rgb(r === 0 ? GOLD : FG);
+          ctx.textAlign = 'left';
+          ctx.fillText(label, x0, y - 4);
+        }
+      });
+    }
     // chromosome ticks under the strip
     if (overlays && split < 1) {
       ctx.fillStyle = rgb(FG);
@@ -298,7 +332,7 @@ function drawEncoder(ctx: CanvasRenderingContext2D, w: number, h: number, p: num
 // four swipes: the strip; windows to numbers; relatedness and the joined list; tokens
 const ENCODER_STOPS = [0, 0.41, 0.78, 1];
 
-const STAGES = [
+const BASE_STAGES = [
   {
     at: 0,
     title: '10,000 SNPs',
@@ -317,8 +351,24 @@ const STAGES = [
   { at: 0.8, title: '8 tokens × 256 numbers', body: 'A small neural network turns those 232 numbers into the 8 tokens the image model reads.' },
 ];
 
+// The LD version swaps the first step's text to explain the two bars over the strip
+function stagesFor(raw: EncoderData) {
+  if (!raw.ld) return BASE_STAGES;
+  const sizes = raw.ld.map((b) => b.b - b.a + 1);
+  return [
+    {
+      ...BASE_STAGES[0],
+      body: `Each SNP is a spot where plants differ: 0, 1 or 2 copies of one version. Gold: the ${raw.ld.length} LD blocks in this population, runs of ${Math.min(...sizes)} to ${Math.max(...sizes)} SNPs inherited together. d2d can cut its windows there; this model used ${raw.windows.length} even ones.`,
+    },
+    ...BASE_STAGES.slice(1),
+  ];
+}
+
 function useEncoderData(enabled: boolean) {
-  const raw = useJson<EncoderData>(`${ASSET}encoder/encoder_windows.json`, enabled);
+  const withLd = useVariant() === 'ld';
+  const base = useJson<EncoderData>(`${ASSET}encoder/encoder_windows.json`, enabled);
+  const ld = useJson<LdBlocks>(`${ASSET}encoder/ld_blocks.json`, enabled && withLd);
+  const raw = useMemo(() => (base && (!withLd || ld) ? { ...base, ld: ld?.blocks } : null), [base, ld, withLd]);
   const prepared = useMemo(() => (raw ? prepare(raw) : null), [raw]);
   return { raw, prepared };
 }
@@ -333,7 +383,7 @@ export function EncoderChapter() {
     <section ref={outerRef} id="d2d-encoder" aria-labelledby="d2d-encoder-h">
       <div className="ch" style={{ paddingBottom: '4vh' }}>
         <div className="wrap narrow">
-          <span className="kicker">02 · Reading the genome</span>
+          <Kicker id="d2d-encoder">Reading the genome</Kicker>
           <h2 id="d2d-encoder-h">
             The DNA becomes <span className="underline-stroke">tokens</span>
           </h2>
@@ -397,6 +447,7 @@ function EncoderScroll({ d, raw }: { d: Prepared; raw: EncoderData }) {
     drawEncoder(ctx, w, h, progress.current, time / 1000, raw, d);
   };
 
+  const STAGES = stagesFor(raw);
   // one swipe per step: each stop is where that step's animation has finished
   useStepScroll(trackRef, ENCODER_STOPS, 6400);
 
@@ -460,6 +511,7 @@ function EncoderScroll({ d, raw }: { d: Prepared; raw: EncoderData }) {
 function EncoderStills({ d, raw }: { d: Prepared; raw: EncoderData }) {
   const refs = useRef<(HTMLCanvasElement | null)[]>([]);
   const ps = [0.05, 0.41, 0.78, 1];
+  const STAGES = stagesFor(raw);
   useEffect(() => {
     refs.current.forEach((c, i) => {
       if (!c) return;

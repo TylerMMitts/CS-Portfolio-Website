@@ -1,5 +1,6 @@
 import { D2dAd } from './D2dAd';
 import { ResultsShowcase } from './D2dShowcase';
+import { Kicker } from './variant';
 
 // Chapter 10: d2d, the software around the model, told as an animated advert built from a
 // replica of its real dashboard, then what its Results pages produce and what makes it practical.
@@ -28,7 +29,7 @@ export function SoftwareChapter() {
   return (
     <section className="ch sw" id="d2d-software" aria-labelledby="d2d-sw-h" style={{ paddingBottom: 0 }}>
       <div className="wrap">
-        <span className="kicker">10 · The software</span>
+        <Kicker id="d2d-software">The software</Kicker>
         <h2 id="d2d-sw-h" className="sw-hook">
           That mouse model? <em>The software built it.</em>
         </h2>

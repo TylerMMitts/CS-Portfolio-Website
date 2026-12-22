@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react';
 import { frameUrls, useFrames, useNear } from './hooks';
+import { Kicker } from './variant';
 
 const DENOISE = frameUrls('denoise');
 const LATENT = frameUrls('latent');
@@ -18,7 +19,7 @@ export function DenoiseSlider() {
   return (
     <section ref={ref} className="ch" id="d2d-denoise" aria-labelledby="d2d-denoise-h">
       <div className="wrap">
-        <span className="kicker">05 · Denoising, step by step</span>
+        <Kicker id="d2d-denoise">Denoising, step by step</Kicker>
         <h2 id="d2d-denoise-h">Your turn to drive</h2>
         <p style={{ maxWidth: 640 }}>
           Same plant, same starting noise as the top of the page. Drag the slider and watch both views at once: the compressed

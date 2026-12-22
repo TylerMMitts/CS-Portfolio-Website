@@ -2,6 +2,7 @@ import { useMemo, useRef, useState } from 'react';
 import { ASSET, frameUrls, useJson, useNear } from './hooks';
 import { ScrubCanvas } from './ScrubCanvas';
 import { Scatter, ScatterTrait } from './Scatter';
+import { Kicker } from './variant';
 
 interface MouseData {
   n_mice: number;
@@ -58,7 +59,7 @@ export function MouseChapter() {
     <section ref={ref} className="field-blue" id="d2d-mouse" aria-labelledby="d2d-mouse-h">
       <div className="ch" style={{ paddingBottom: '6vh' }}>
         <div className="wrap">
-          <span className="kicker">09 · Not just maize</span>
+          <Kicker id="d2d-mouse">Not just maize</Kicker>
           <h2 id="d2d-mouse-h">The method doesn't know it's looking at plants</h2>
           <p style={{ maxWidth: 640 }}>
             Same pipeline, different organism, different kind of image: skeletal X-rays of mice.
