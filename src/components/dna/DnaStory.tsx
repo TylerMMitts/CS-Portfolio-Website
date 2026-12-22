@@ -4,6 +4,7 @@ import { ASSET, frameUrls } from './hooks';
 import { ScrubCanvas } from './ScrubCanvas';
 import { Ripple } from './Ripple';
 import { EncoderChapter } from './EncoderChapter';
+import { LdWindowsChapter } from './LdWindowsChapter';
 import { DenoiseSlider } from './DenoiseSlider';
 import { ArchitectureChapter } from './ArchitectureChapter';
 import { AnswerKeyChapter } from './AccuracyChapter';
@@ -226,6 +227,7 @@ export function DnaStory({ onBack, variant = 'base' }: { onBack: () => void; var
 
         {/* 2 · Reading the genome */}
         {has('d2d-encoder') && <EncoderChapter />}
+        {has('d2d-ldwin') && <LdWindowsChapter />}
 
         {/* 3 · Learning to see */}
         {has('d2d-see') && (

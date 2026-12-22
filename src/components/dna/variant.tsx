@@ -5,7 +5,7 @@ import { createContext, useContext } from 'react';
 //   base    /dna-story-preview         the full story
 //   merged  /dna-story-preview-merged  "Learning to see" folded into the architecture chapter, no denoise slider
 //   short   /dna-story-preview-short   a short version for poster visitors, with a link to the full one
-//   ld      /dna-story-preview-ld      the full story, with the real LD blocks drawn on the encoder's SNP strip
+//   ld      /dna-story-preview-ld      the full story, plus a chapter on d2d's LD-aware windows (real WiDiv run values)
 export type StoryVariant = 'base' | 'merged' | 'short' | 'ld';
 
 export const VariantContext = createContext<StoryVariant>('base');
@@ -16,6 +16,7 @@ const ALL: { id: string; label: string }[] = [
   { id: 'd2d-why', label: 'Why an image' },
   { id: 'd2d-how', label: 'How it works' },
   { id: 'd2d-encoder', label: 'Reading the genome' },
+  { id: 'd2d-ldwin', label: 'LD-aware windows' },
   { id: 'd2d-see', label: 'Learning to see' },
   { id: 'd2d-arch', label: 'How the pieces fit' },
   { id: 'd2d-denoise', label: 'Your turn to drive' },
@@ -30,10 +31,10 @@ const ALL: { id: string; label: string }[] = [
 
 // chapters each version leaves out
 const SKIP: Record<StoryVariant, string[]> = {
-  base: ['d2d-how'],
+  base: ['d2d-how', 'd2d-ldwin'],
   ld: ['d2d-how'],
-  merged: ['d2d-how', 'd2d-see', 'd2d-denoise'],
-  short: ['d2d-encoder', 'd2d-see', 'd2d-arch', 'd2d-denoise', 'd2d-maps', 'd2d-software'],
+  merged: ['d2d-how', 'd2d-ldwin', 'd2d-see', 'd2d-denoise'],
+  short: ['d2d-ldwin', 'd2d-encoder', 'd2d-see', 'd2d-arch', 'd2d-denoise', 'd2d-maps', 'd2d-software'],
 };
 
 export function chaptersFor(v: StoryVariant) {
