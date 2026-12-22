@@ -327,3 +327,15 @@ export function jumpScene(to: 'end' | 'start') {
   lastY = y;
   holdAt(y, 250);
 }
+
+// Glide to the end of step n of the current scene (1..count), forwards or backwards, as the
+// step dots do; 0 goes back to the scene's start
+export function gotoStep(n: number) {
+  const at = sceneAt(window.scrollY);
+  if (!at) return;
+  const target = at.s.stops[Math.max(0, Math.min(at.s.stops.length - 1, n))];
+  pending = 0;
+  animating = false;
+  // a long way back or forward still lands in about a second and a half
+  glide(at.start + target * at.span, Math.min(1500, Math.max(450, Math.abs(target - at.p) * at.s.ms * 0.6)), at.s.ease);
+}

@@ -1,9 +1,23 @@
 import { useEffect, useRef, useState } from 'react';
-import { currentScene, jumpScene, SceneState, stepScene } from './useStepScroll';
-import { useChapters } from './variant';
+import { currentScene, gotoStep, jumpScene, SceneState, stepScene } from './useStepScroll';
 
-// Wayfinding for the story: a reading-progress bar, a chapter menu, and step controls that
-// appear while the page is inside one of the pinned, step-by-step animations.
+// The story's chapters, for the menu; n matches the number in each chapter's kicker
+const CHAPTERS: { id: string; n: string; label: string }[] = [
+  { id: 'd2d-top', n: '00', label: 'DNA to Display' },
+  { id: 'd2d-why', n: '01', label: 'Why it matters' },
+  { id: 'd2d-encoder', n: '02', label: 'Reading the genome' },
+  { id: 'd2d-see', n: '03', label: 'Learning to see' },
+  { id: 'd2d-arch', n: '04', label: 'How the pieces fit' },
+  { id: 'd2d-denoise', n: '05', label: 'Denoising, step by step' },
+  { id: 'd2d-accuracy', n: '06', label: 'Does it actually work?' },
+  { id: 'd2d-maps', n: '07', label: 'Where the DNA shows up' },
+  { id: 'd2d-mouse', n: '08', label: 'Not just maize' },
+  { id: 'd2d-software', n: '09', label: 'The software' },
+  { id: 'd2d-close', n: '10', label: "That's the story" },
+];
+
+// Wayfinding for the story: a chapter menu, and step controls that appear while the page is
+// inside one of the pinned, step-by-step animations.
 
 // Call `cb` at most once a frame while the page scrolls or resizes
 function useOnScroll(cb: () => void) {
@@ -29,19 +43,6 @@ function useOnScroll(cb: () => void) {
   }, []);
 }
 
-export function ProgressBar() {
-  const bar = useRef<HTMLDivElement>(null);
-  useOnScroll(() => {
-    const max = document.documentElement.scrollHeight - window.innerHeight;
-    if (bar.current) bar.current.style.transform = `scaleX(${max > 0 ? Math.min(1, window.scrollY / max) : 0})`;
-  });
-  return (
-    <div className="story-progress" aria-hidden>
-      <div ref={bar} />
-    </div>
-  );
-}
-
 const jumpTo = (id: string) => {
   const el = document.getElementById(id);
   if (!el) return;
@@ -49,8 +50,7 @@ const jumpTo = (id: string) => {
 };
 
 export function ChapterMenu() {
-  // per story version; n is the number printed in each chapter's kicker
-  const chapters = useChapters();
+  const chapters = CHAPTERS;
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(0);
   const box = useRef<HTMLDivElement>(null);
@@ -112,7 +112,8 @@ export function ChapterMenu() {
 }
 
 // Shown while inside a step-by-step animation: how far through it you are, and buttons to
-// step, skip to the end, or replay. After a few idle seconds mid-animation, it nudges.
+// step, skip to the end, or replay. Each dot is a step: click one to go straight to it.
+// After a few idle seconds mid-animation, it nudges.
 export function SceneControls() {
   const [s, setS] = useState<SceneState | null>(null);
   const [idle, setIdle] = useState(false);
@@ -147,9 +148,19 @@ export function SceneControls() {
           <path d="M3 10l5-5 5 5" stroke="currentColor" strokeWidth="2" fill="none" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
       </button>
-      <span className="sc-dots" aria-label={s ? `Step ${s.step} of ${s.count}` : undefined}>
-        {Array.from({ length: s?.count ?? 0 }, (_, i) => (
-          <i key={i} className={i < (s?.step ?? 0) ? 'done' : i === s?.step ? 'next' : undefined} />
+      {/* one dot per stop, the start included, so dot n is the scene's "Step n" */}
+      <span className="sc-dots" role="group" aria-label={s ? `Step ${s.step + 1} of ${s.count + 1}` : undefined}>
+        {Array.from({ length: s ? s.count + 1 : 0 }, (_, i) => (
+          <button
+            key={i}
+            className={i < (s?.step ?? 0) ? 'done' : i === s?.step ? 'current' : undefined}
+            onClick={() => gotoStep(i)}
+            aria-label={`Go to step ${i + 1}`}
+            aria-current={i === s?.step ? 'step' : undefined}
+            tabIndex={s ? 0 : -1}
+          >
+            <i />
+          </button>
         ))}
       </span>
       <button className="sc-btn sc-next" onClick={() => stepScene(1)} disabled={!s} tabIndex={s ? 0 : -1}>

@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import { ASSET } from './hooks';
-import { Kicker } from './variant';
 
 // Heat maps from the synthetic RIL population. For each designed gene, its chromosome region was
 // swapped to the other parent's version on unseen lines (same noise before and after), each pair
@@ -31,7 +30,7 @@ export function GeneHeatmaps() {
   return (
     <section className="ch" id="d2d-maps" aria-labelledby="d2d-maps-h">
       <div className="wrap">
-        <Kicker id="d2d-maps">Where the DNA shows up</Kicker>
+        <span className="kicker">07 · Where the DNA shows up</span>
         <h2 id="d2d-maps-h">Swap one gene, see where the root changes</h2>
         <p style={{ maxWidth: 680 }}>
           Back in the synthetic population, where we know what every gene does. For each designed gene we swapped its

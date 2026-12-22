@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef } from 'react';
 import { ASSET, lerp, smooth, useJson, useNear, useReducedMotion, useScrollProgress } from './hooks';
 import { useStepScroll } from './useStepScroll';
-import { Kicker } from './variant';
+import { drawLd, LdCuts, LdRow, ldRows } from './ldWindows';
 
 // Real values for one line of the synthetic (RIL) population, from the trained window encoder:
 // its SNP dosages, the 50 windows of 200 SNPs with each window's 4 learned features and gate,
@@ -73,15 +73,24 @@ const lerpRect = (a: Rect, b: Rect, t: number): Rect => [lerp(a[0], b[0], t), le
 //   4  the windows line up; PCA of the whole genome gives 32 more numbers
 //   5  all of it is joined end to end: 32 + 50 x 4 = 232 numbers
 //   6  a small network turns the list into 8 tokens of 256 numbers
+// The drawing area, shared with the LD step: wide screens keep clear of the step controls on
+// the right (.scene-ctl, about 70px); phones leave room for the step text above (four lines)
+// and the controls pill below
+function layout(w: number, h: number, overlays: boolean) {
+  const mx = Math.max(16, w * 0.05, overlays && w > 720 ? 84 : 0);
+  const fullW = Math.min(w - mx * 2, 1000);
+  const x0 = (w - fullW) / 2;
+  const top = overlays ? Math.min(h * 0.42, Math.max(w <= 720 ? 300 : 240, h * 0.31)) : 12;
+  const bottom = overlays ? h - Math.max(80, h * 0.11) - (w <= 720 ? 70 : 0) : h - 12;
+  return { x0, fullW, top, bottom };
+}
+
 function drawEncoder(ctx: CanvasRenderingContext2D, w: number, h: number, p: number, time: number, raw: EncoderData, d: Prepared, overlays = true) {
   ctx.clearRect(0, 0, w, h);
   readTheme(ctx.canvas);
   const mono = getComputedStyle(ctx.canvas).getPropertyValue('--f-mono') || 'monospace';
   ctx.font = `12px ${mono}`;
-  // wide screens keep clear of the step controls on the right edge (.scene-ctl, about 70px)
-  const mx = Math.max(16, w * 0.05, overlays && w > 720 ? 84 : 0);
-  const fullW = Math.min(w - mx * 2, 1000);
-  const x0 = (w - fullW) / 2;
+  const { x0, fullW, top, bottom } = layout(w, h, overlays);
   const n = raw.n_snps;
   const nw = raw.windows.length;
   const nf = raw.window_dim;
@@ -95,10 +104,6 @@ function drawEncoder(ctx: CanvasRenderingContext2D, w: number, h: number, p: num
   const tok = smooth(p, 0.81, 0.94); // -> tokens
 
   // drawing area between the stage text (top) and the legend (bottom)
-  // below the step text, which runs to four lines on phones
-  const top = overlays ? Math.min(h * 0.42, Math.max(w <= 720 ? 300 : 240, h * 0.31)) : 12;
-  // phones leave room at the bottom for the legend and the step controls (.pin-bottom)
-  const bottom = overlays ? h - Math.max(80, h * 0.11) - (w <= 720 ? 70 : 0) : h - 12;
   const avail = bottom - top;
 
   // stage 1: the strip
@@ -277,9 +282,7 @@ function drawEncoder(ctx: CanvasRenderingContext2D, w: number, h: number, p: num
     const rowGap = Math.max(4, h * 0.012);
     const gH = Math.min(avail * 0.55, 340);
     const th = (gH - rowGap * 7) / 8;
-    // starts below the joined list, then settles in the middle of the free space so the
-    // finished grid doesn't leave a gap under the text
-    const gy0 = lerp(top + avail * 0.42, top + Math.max(0, (avail - gH) / 2), smooth(tok, 0.65, 1));
+    const gy0 = top + avail * 0.42;
     const pulse = p >= 0.94 ? 1 : 0;
     for (let r = 0; r < 8; r++) {
       for (let c = 0; c < 256; c++) {
@@ -296,8 +299,25 @@ function drawEncoder(ctx: CanvasRenderingContext2D, w: number, h: number, p: num
   ctx.globalAlpha = 1;
 }
 
-// four swipes: the strip; windows to numbers; relatedness and the joined list; tokens
-const ENCODER_STOPS = [0, 0.41, 0.78, 1];
+// The scroll through the scene (q, 0..1) maps onto the drawing's own progress (p), with the
+// LD step slotted in after the windows are cut (p = 0.25): it takes LD_SPAN of the scroll,
+// and the plant's drawing holds still behind it.
+const LD_AT = 0.25;
+const LD_SPAN = 0.2;
+const LD_Q0 = LD_AT * (1 - LD_SPAN);
+const qOf = (p: number) => (p <= LD_AT ? p * (1 - LD_SPAN) : p * (1 - LD_SPAN) + LD_SPAN);
+const pOf = (q: number) => (q <= LD_Q0 ? q / (1 - LD_SPAN) : q < LD_Q0 + LD_SPAN ? LD_AT : (q - LD_SPAN) / (1 - LD_SPAN));
+const ldOf = (q: number) => (q - LD_Q0) / LD_SPAN; // 0..1 inside the LD step
+
+// one stop per step; the LD step stops once its gates have settled (0.8 of the way through)
+const ENCODER_STOPS = [0, qOf(0.25), LD_Q0 + 0.8 * LD_SPAN, qOf(0.41), qOf(0.63), qOf(0.78), 1];
+
+// the whole scene at scroll position q: the plant's encoder, then the LD step over it
+function drawScene(ctx: CanvasRenderingContext2D, w: number, h: number, q: number, time: number, raw: EncoderData, d: Prepared, ld: { d: LdCuts; rows: LdRow[] } | null, overlays = true, textBottom = 0) {
+  drawEncoder(ctx, w, h, pOf(q), time, raw, d, overlays);
+  const t = ldOf(q);
+  if (ld && t > 0 && t < 1) drawLd(ctx, w, h, t, ld.d, ld.rows, layout(w, h, overlays), overlays, textBottom);
+}
 
 const STAGES = [
   {
@@ -305,46 +325,58 @@ const STAGES = [
     title: '10,000 SNPs',
     body: 'Each SNP is a spot where plants differ, written as 0, 1 or 2 copies of one version. Any genotyped population can be written this way.',
   },
+  { at: 0.11, title: 'Cut into 50 windows', body: 'The SNPs are cut, in genome order, into 50 windows of 200 neighbours. No window crosses a chromosome.' },
   {
-    at: 0.11,
-    title: '50 windows, 4 numbers each',
-    body: "50 windows of 200 neighbouring SNPs, in genome order. Each becomes 4 learned numbers, behind a gate (the dot) that shuts if the window doesn't help: 49 of 50 stay open.",
+    at: -1, // the LD step: placed by its scroll position, below
+    title: 'Or cut where the DNA does',
+    body: "d2d can instead cut where neighbouring SNPs are least linked (weak LD). Here, a model trained that way on another maize panel, WiDiv: the cuts slide, then training shuts the windows it doesn't need.",
+  },
+  {
+    at: 0.27,
+    title: '4 numbers per window',
+    body: "Each window has its own small learned map to 4 numbers, and a gate (the dot) that shuts it if it doesn't help. Here 49 of 50 stay open.",
   },
   {
     at: 0.47,
-    title: '+ 32 numbers for relatedness',
-    body: "Principal components of the whole genome add 32 numbers for how this line is related to the others. Joined to the windows' 200: one list of 232.",
+    title: '32 PCs for relatedness',
+    body: 'Separately, principal components of the whole genome give 32 numbers that capture how this line is related to the others.',
   },
+  { at: 0.64, title: 'Joined into one list', body: 'The 32 PCs and the 50 × 4 window numbers are joined end to end: 232 numbers.' },
   { at: 0.8, title: '8 tokens × 256 numbers', body: 'A small neural network turns those 232 numbers into the 8 tokens the image model reads.' },
 ];
 
+// each step's text shows from this scroll position
+const STAGE_Q = STAGES.map((s) => (s.at < 0 ? LD_Q0 + 0.03 * LD_SPAN : qOf(s.at)));
+
 function useEncoderData(enabled: boolean) {
   const raw = useJson<EncoderData>(`${ASSET}encoder/encoder_windows.json`, enabled);
+  const ldData = useJson<LdCuts>(`${ASSET}encoder/widiv_ldcuts.json`, enabled);
   const prepared = useMemo(() => (raw ? prepare(raw) : null), [raw]);
-  return { raw, prepared };
+  const ld = useMemo(() => (ldData ? { d: ldData, rows: ldRows(ldData) } : null), [ldData]);
+  return { raw, prepared, ld };
 }
 
 export function EncoderChapter() {
   const outerRef = useRef<HTMLDivElement>(null);
   const near = useNear(outerRef);
   const reduced = useReducedMotion();
-  const { raw, prepared } = useEncoderData(near);
+  const { raw, prepared, ld } = useEncoderData(near);
 
   return (
     <section ref={outerRef} id="d2d-encoder" aria-labelledby="d2d-encoder-h">
       <div className="ch" style={{ paddingBottom: '4vh' }}>
         <div className="wrap narrow">
-          <Kicker id="d2d-encoder">Reading the genome</Kicker>
+          <span className="kicker">02 · Reading the genome</span>
           <h2 id="d2d-encoder-h">
             The DNA becomes <span className="underline-stroke">tokens</span>
           </h2>
           <p>
-            The model can't read DNA letters directly. So a plant's genome goes through four steps. These are the real
+            The model can't read DNA letters directly. So a plant's genome goes through a few steps. These are the real
             values for one line of our synthetic population, {raw?.line ?? 'G0819'}, from the trained model.
           </p>
         </div>
       </div>
-      {prepared && raw ? reduced ? <EncoderStills d={prepared} raw={raw} /> : <EncoderScroll d={prepared} raw={raw} /> : <div style={{ height: '100vh' }} />}
+      {prepared && raw && ld ? reduced ? <EncoderStills d={prepared} raw={raw} ld={ld} /> : <EncoderScroll d={prepared} raw={raw} ld={ld} /> : <div style={{ height: '100vh' }} />}
       <div className="ch" style={{ paddingTop: '4vh' }}>
         <div className="wrap narrow">
           <p className="pull">10,000 SNPs become 8 tokens of 256 numbers. The image model reads these at every step.</p>
@@ -376,7 +408,7 @@ function Legend() {
   );
 }
 
-function EncoderScroll({ d, raw }: { d: Prepared; raw: EncoderData }) {
+function EncoderScroll({ d, raw, ld }: { d: Prepared; raw: EncoderData; ld: { d: LdCuts; rows: LdRow[] } }) {
   const trackRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const stageRefs = useRef<(HTMLDivElement | null)[]>([]);
@@ -395,7 +427,10 @@ function EncoderScroll({ d, raw }: { d: Prepared; raw: EncoderData }) {
     }
     const ctx = c.getContext('2d')!;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    drawEncoder(ctx, w, h, progress.current, time / 1000, raw, d);
+    // the LD step's rows start below its text, wherever that text ends at this width
+    const ldText = stageRefs.current[STAGES.findIndex((s) => s.at < 0)]?.querySelector('p');
+    const textBottom = ldText ? ldText.getBoundingClientRect().bottom - c.getBoundingClientRect().top : 0;
+    drawScene(ctx, w, h, progress.current, time / 1000, raw, d, ld, true, textBottom);
   };
 
   // one swipe per step: each stop is where that step's animation has finished
@@ -403,7 +438,7 @@ function EncoderScroll({ d, raw }: { d: Prepared; raw: EncoderData }) {
 
   useScrollProgress(trackRef, (p) => {
     progress.current = p;
-    const active = STAGES.reduce((acc, s, i) => (p >= s.at ? i : acc), 0);
+    const active = STAGE_Q.reduce((acc, at, i) => (p >= at ? i : acc), 0);
     stageRefs.current.forEach((el, i) => {
       if (el) el.style.opacity = i === active ? '1' : '0';
     });
@@ -418,7 +453,7 @@ function EncoderScroll({ d, raw }: { d: Prepared; raw: EncoderData }) {
     io.observe(el);
     let raf = 0;
     const loop = (t: number) => {
-      if (visible.current && progress.current >= 0.9) render(t);
+      if (visible.current && pOf(progress.current) >= 0.9) render(t);
       raf = requestAnimationFrame(loop);
     };
     raf = requestAnimationFrame(loop);
@@ -430,12 +465,12 @@ function EncoderScroll({ d, raw }: { d: Prepared; raw: EncoderData }) {
   }, []);
 
   return (
-    <div ref={trackRef} className="pin-track" style={{ height: '320vh' }}>
+    <div ref={trackRef} className="pin-track" style={{ height: '720vh' }}>
       <div className="pin">
         <canvas
           ref={canvasRef}
           role="img"
-          aria-label="Animation: one line's 10,000 SNPs as a coloured strip, cut into 50 windows of 200 that separate into a grid; each window becomes 4 numbers behind a gate; PCA of the whole genome gives 32 more; all 232 numbers are joined into one list, and a small neural network turns it into 8 tokens of 256 numbers."
+          aria-label="Animation: one line's 10,000 SNPs as a coloured strip, cut into 50 windows of 200 that separate into a grid; then, from another trained model on a diverse maize panel, 458 windows whose cuts slide to weak-linkage points and whose gates shut on the windows training doesn't need; back to the plant, each window becomes 4 numbers behind a gate; PCA of the whole genome gives 32 more; all 232 numbers are joined into one list, and a small neural network turns it into 8 tokens of 256 numbers."
           style={{ position: 'absolute', inset: 0, width: '100%', height: '100%' }}
         />
         <div style={{ position: 'absolute', left: 20, right: 20, top: 'max(70px, 7vh)', maxWidth: 560, marginInline: 'auto' }}>
@@ -457,10 +492,11 @@ function EncoderScroll({ d, raw }: { d: Prepared; raw: EncoderData }) {
   );
 }
 
-// Reduced motion: the same drawing, as four still panels
-function EncoderStills({ d, raw }: { d: Prepared; raw: EncoderData }) {
+// Reduced motion: the same drawing, one still panel per step
+function EncoderStills({ d, raw, ld }: { d: Prepared; raw: EncoderData; ld: { d: LdCuts; rows: LdRow[] } }) {
   const refs = useRef<(HTMLCanvasElement | null)[]>([]);
-  const ps = [0.05, 0.41, 0.78, 1];
+  // each step's finished state (the first a little in, so the strip shows)
+  const ps = [0.04, ...ENCODER_STOPS.slice(1)];
   useEffect(() => {
     refs.current.forEach((c, i) => {
       if (!c) return;
@@ -471,9 +507,9 @@ function EncoderStills({ d, raw }: { d: Prepared; raw: EncoderData }) {
       c.height = h * dpr;
       const ctx = c.getContext('2d')!;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      drawEncoder(ctx, w, h, ps[i], 0, raw, d, false);
+      drawScene(ctx, w, h, ps[i], 0, raw, d, ld, false);
     });
-  }, [d, raw]);
+  }, [d, raw, ld]);
   return (
     <div className="ch" style={{ paddingTop: 0, paddingBottom: 0 }}>
       <div className="wrap" style={{ display: 'grid', gap: 24 }}>

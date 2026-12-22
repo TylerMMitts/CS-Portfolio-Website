@@ -352,9 +352,6 @@
 .d2d .arch-diagram svg { position: absolute; inset: 0; }
 @media (min-width: 860px) {
   .d2d .arch-layout { grid-template-rows: 1fr; grid-template-columns: 1fr 1.1fr; align-items: center; gap: 48px; }
-  /* text sits at the top, level with the start of the diagram, so there's no empty band
-     between the chapter heading and the first stage while the scene scrolls in */
-  .d2d .arch-text { align-self: start; margin-top: clamp(24px, 10vh, 120px); }
   .d2d .arch-stage p { font-size: 17px; }
   .d2d .arch-diagram { height: 100%; }
 }
@@ -600,15 +597,12 @@
 .d2d .da-pairs div { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; transition: opacity .3s; }
 .d2d .da-pairs img { width: 100%; aspect-ratio: 1; object-fit: cover; display: block; background: #fff; border-radius: 2px; }
 
-/* ---------- wayfinding: progress bar, chapter menu, step controls ---------- */
-.d2d .story-progress { position: fixed; top: 0; left: 0; right: 0; height: 3px; z-index: 55; pointer-events: none; }
-.d2d .story-progress > div { height: 100%; background: var(--gold); transform-origin: 0 50%; transform: scaleX(0); }
-
+/* ---------- wayfinding: chapter menu, step controls ---------- */
 .d2d .topbar-left { display: flex; gap: 8px; align-items: flex-start; }
 .d2d .chapter-menu { position: relative; }
 .d2d .chapter-menu > button { cursor: pointer; }
 .d2d .chapter-menu .cm-count { opacity: 0.7; }
-@media (max-width: 560px) { .d2d .chapter-menu .cm-label { display: none; } }
+@media (max-width: 560px) { .d2d .chapter-menu .cm-label { display: none; } .d2d .hide-s { display: none; } }
 .d2d .chapter-menu nav {
   position: absolute; top: calc(100% + 8px); left: 0; min-width: 260px; max-height: calc(100vh - 90px); overflow: auto;
   background: rgb(var(--bg-rgb) / 0.96); backdrop-filter: blur(8px); border: 1.5px solid rgb(var(--fg-rgb) / 0.25);
@@ -645,86 +639,38 @@
 .d2d .scene-ctl .sc-btn:hover .sc-hint, .d2d .scene-ctl.idle .sc-hint { opacity: 1; }
 .d2d .scene-ctl.idle .sc-next { animation: d2d-nudge 1.4s ease-in-out infinite; }
 @keyframes d2d-nudge { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(5px); } }
-.d2d .scene-ctl .sc-dots { display: flex; flex-direction: column; gap: 6px; padding: 2px 0; }
-.d2d .scene-ctl .sc-dots i { width: 7px; height: 7px; border-radius: 50%; background: rgb(241 230 204 / 0.3); display: block; transition: background 0.2s; }
-.d2d .scene-ctl .sc-dots i.done { background: var(--gold); }
-.d2d .scene-ctl .sc-dots i.next { box-shadow: 0 0 0 1.5px var(--gold); background: transparent; }
+/* step dots: each is a button (a larger tap target around a 7px dot) that jumps to its step */
+.d2d .scene-ctl .sc-dots { display: flex; flex-direction: column; gap: 0; }
+.d2d .scene-ctl .sc-dots button { width: 24px; height: 18px; display: grid; place-items: center; padding: 0; border-radius: 6px; }
+.d2d .scene-ctl .sc-dots button:hover { background: rgb(241 230 204 / 0.12); }
+.d2d .scene-ctl .sc-dots button:focus-visible { outline: 2px solid var(--gold); outline-offset: 1px; }
+.d2d .scene-ctl .sc-dots i { width: 7px; height: 7px; border-radius: 50%; background: rgb(241 230 204 / 0.3); display: block; transition: background 0.2s, transform 0.2s; }
+.d2d .scene-ctl .sc-dots button:hover i { transform: scale(1.4); }
+.d2d .scene-ctl .sc-dots button.done i { background: var(--gold); }
+.d2d .scene-ctl .sc-dots button.current i { background: var(--gold); box-shadow: 0 0 0 2px rgb(14 13 11), 0 0 0 3.5px var(--gold); }
 .d2d .scene-ctl .sc-skip { font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; opacity: 0.75; padding: 4px 2px; writing-mode: vertical-rl; }
 .d2d .scene-ctl .sc-skip:not(:disabled):hover { opacity: 1; color: var(--gold); }
 /* phones: a pill along the bottom, and the scenes' own bottom text moves up to make room */
 @media (max-width: 720px) {
   .d2d .scene-ctl {
     top: auto; right: auto; left: 50%; bottom: max(12px, env(safe-area-inset-bottom));
-    transform: translate(-50%, 12px); flex-direction: row; padding: 4px 6px 4px 14px; gap: 10px;
+    transform: translate(-50%, 12px); flex-direction: row; padding: 4px 6px 4px 8px; gap: 6px;
   }
   .d2d .scene-ctl.on { transform: translate(-50%, 0); }
   .d2d .scene-ctl .sc-dots { flex-direction: row; }
+  .d2d .scene-ctl .sc-dots button { width: 22px; height: 32px; }
   .d2d .scene-ctl .sc-skip { writing-mode: horizontal-tb; padding: 4px 6px; }
   .d2d .scene-ctl .sc-btn:first-child { display: none; }
   .d2d .scene-ctl .sc-next { width: auto; padding: 0 14px; display: flex; gap: 6px; border-radius: 999px; }
   .d2d .scene-ctl .sc-hint { position: static; transform: none; opacity: 1; background: none; color: inherit; padding: 0; font-size: 12px; }
   .d2d .scene-ctl.idle .sc-next { animation: none; }
   .d2d .pin-bottom { bottom: 76px !important; }
-  .d2d .pin-bottom-pad { padding-bottom: 76px !important; }
   .d2d .arch-layout { padding-bottom: 72px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .d2d .scene-ctl.idle .sc-next { animation: none; }
 }
-
-/* cold open: scroll cue */
-.d2d .scroll-cue {
-  position: absolute; left: 50%; bottom: max(28px, 5vh); transform: translateX(-50%);
-  display: flex; flex-direction: column; align-items: center; gap: 8px; z-index: 3;
-  font-family: var(--f-mono); font-size: 13px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--paper);
-  background: none; border: 0; cursor: pointer; text-shadow: 0 2px 12px rgb(0 0 0 / 0.8);
-}
-.d2d .scroll-cue svg { animation: d2d-nudge 1.4s ease-in-out infinite; }
-@media (prefers-reduced-motion: reduce) { .d2d .scroll-cue svg { animation: none; } }
-/* phones show the step pill along the bottom, which already says "Scroll to play" (no pill with reduced motion) */
-@media (max-width: 720px) and (prefers-reduced-motion: no-preference) { .d2d .scroll-cue { display: none; } }
-@media (max-width: 560px) { .d2d .hide-s { display: none; } }
-
-/* limits */
-.d2d .limits { display: grid; gap: 18px; margin-top: 32px; }
-@media (min-width: 760px) { .d2d .limits { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 40px; } }
-.d2d .limit { border-left: 3px solid var(--accent); padding: 2px 0 2px 18px; }
-.d2d .limit h3 { margin: 0 0 6px; font-size: var(--h3); }
-.d2d .limit p { margin: 0; opacity: 0.9; }
-
-/* phones: the slider stays on screen while the root image is in view, so you can drag and watch */
-@media (max-width: 720px) {
-  .d2d .denoise-labels { font-size: 12px; white-space: nowrap; }
-  .d2d .denoise-ctl { position: sticky; bottom: 0; z-index: 4; background: rgb(var(--bg-rgb) / 0.92); backdrop-filter: blur(6px); margin-inline: -20px; padding: 2px 20px max(10px, env(safe-area-inset-bottom)); }
-}
-
-/* captions over the pinned animations stay readable on any frame */
-.d2d .pin-cap { text-shadow: 0 1px 10px rgb(0 0 0 / 0.85); font-size: 14px; }
-
-/* "more detail" toggles that keep the main path short */
-.d2d details.more { margin-top: 20px; border-top: 1.5px solid rgb(var(--fg-rgb) / 0.25); }
-.d2d details.more > summary {
-  cursor: pointer; list-style: none; display: flex; align-items: center; gap: 10px; padding: 14px 0;
-  font-family: var(--f-mono); font-size: 14px; letter-spacing: 0.04em; text-transform: uppercase;
-}
-.d2d details.more > summary::-webkit-details-marker { display: none; }
-.d2d details.more > summary::before {
-  content: '+'; display: grid; place-items: center; width: 26px; height: 26px; flex-shrink: 0;
-  border: 1.5px solid currentColor; border-radius: 50%; font-size: 16px; line-height: 1;
-}
-.d2d details.more[open] > summary::before { content: '−'; }
-.d2d details.more > summary:hover { color: var(--gold); }
-
-/* conclusion: the poster's three takeaways */
-.d2d .close-points { list-style: none; margin: 26px 0 0; padding: 0; max-width: 46ch; font-size: clamp(18px, 2.3vw, 22px); line-height: 1.35; }
-.d2d .close-points li { position: relative; padding-left: 28px; margin-bottom: 10px; }
-.d2d .close-points li::before { content: ''; position: absolute; left: 0; top: 0.62em; width: 16px; height: 3px; border-radius: 2px; background: currentColor; }
-
-/* wide screens: keep the architecture diagram clear of the step rail on the right */
+/* wide screens: keep the architecture diagram clear of the step controls on the right */
 @media (min-width: 721px) and (max-width: 1280px) {
   .d2d .arch-layout { padding-right: 88px; }
 }
-
-/* a short row of images joined by arrows (short and merged story versions) */
-.d2d .how-row{display:grid;grid-template-columns:minmax(0,var(--how-w,150px)) auto minmax(0,var(--how-w,150px)) auto minmax(0,var(--how-w,150px));justify-content:start;align-items:center;justify-items:center;gap:8px clamp(8px,2.5vw,20px);margin-top:24px;text-align:center}
-.d2d .how-row figcaption{align-self:start;font-size:clamp(12px,3.4vw,14px)}

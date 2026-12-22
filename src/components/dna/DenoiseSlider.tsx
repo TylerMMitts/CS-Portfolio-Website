@@ -1,6 +1,5 @@
 import { useRef, useState } from 'react';
 import { frameUrls, useFrames, useNear } from './hooks';
-import { Kicker } from './variant';
 
 const DENOISE = frameUrls('denoise');
 const LATENT = frameUrls('latent');
@@ -19,7 +18,7 @@ export function DenoiseSlider() {
   return (
     <section ref={ref} className="ch" id="d2d-denoise" aria-labelledby="d2d-denoise-h">
       <div className="wrap">
-        <Kicker id="d2d-denoise">Denoising, step by step</Kicker>
+        <span className="kicker">05 · Denoising, step by step</span>
         <h2 id="d2d-denoise-h">Your turn to drive</h2>
         <p style={{ maxWidth: 640 }}>
           Same plant, same starting noise as the top of the page. Drag the slider and watch both views at once: the compressed
@@ -64,7 +63,7 @@ export function DenoiseSlider() {
           </figure>
         </div>
 
-        <div className="denoise-ctl" style={{ marginTop: 22 }}>
+        <div style={{ marginTop: 22 }}>
           <label htmlFor="d2d-step" className="visually-hidden">
             Denoising step
           </label>
@@ -78,7 +77,7 @@ export function DenoiseSlider() {
             onChange={(e) => setStep(Number(e.target.value))}
             aria-valuetext={`step ${step} of 50`}
           />
-          <div className="mono denoise-labels" style={{ display: 'flex', justifyContent: 'space-between', gap: 12 }}>
+          <div className="mono" style={{ display: 'flex', justifyContent: 'space-between', gap: 12 }}>
             <span>random noise</span>
             <span style={{ color: 'var(--accent)' }}>step {step} / 50</span>
             <span>generated root</span>

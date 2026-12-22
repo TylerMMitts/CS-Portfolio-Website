@@ -4,7 +4,6 @@ import { ASSET, frameUrls } from './hooks';
 import { ScrubCanvas } from './ScrubCanvas';
 import { Ripple } from './Ripple';
 import { EncoderChapter } from './EncoderChapter';
-import { LdWindowsChapter } from './LdWindowsChapter';
 import { DenoiseSlider } from './DenoiseSlider';
 import { ArchitectureChapter } from './ArchitectureChapter';
 import { AnswerKeyChapter } from './AccuracyChapter';
@@ -13,9 +12,7 @@ import { MouseChapter } from './MouseChapter';
 import { SoftwareChapter } from './SoftwareChapter';
 import { MusicToggle } from './MusicToggle';
 import { useFonts, usePageShell } from './shell';
-import { ChapterMenu, ProgressBar, SceneControls } from './StoryNav';
-import { stepScene } from './useStepScroll';
-import { chaptersFor, hasChapter, Kicker, StoryVariant, VariantContext } from './variant';
+import { ChapterMenu, SceneControls } from './StoryNav';
 
 // Credit line for the background track, shown in the footer once a track is added.
 // Fill in when a licensed track (CC0 / royalty-free / CC-BY) has been chosen.
@@ -25,9 +22,7 @@ const PAGE_BG = '#14120F';
 
 const DENOISE = frameUrls('denoise');
 
-export function DnaStory({ onBack, variant = 'base' }: { onBack: () => void; variant?: StoryVariant }) {
-  const has = (id: string) => hasChapter(variant, id);
-  const mouseNo = chaptersFor(variant).find((c) => c.id === 'd2d-mouse')?.n;
+export function DnaStory({ onBack }: { onBack: () => void }) {
   useFonts();
   usePageShell(PAGE_BG);
   const titleRef = useRef<HTMLDivElement>(null);
@@ -39,7 +34,6 @@ export function DnaStory({ onBack, variant = 'base' }: { onBack: () => void; var
   }, []);
 
   return (
-    <VariantContext.Provider value={variant}>
     <div className="d2d">
       {/* shared filters: a light roughen for poster headings */}
       <svg width="0" height="0" style={{ position: 'absolute' }} aria-hidden focusable="false">
@@ -49,7 +43,6 @@ export function DnaStory({ onBack, variant = 'base' }: { onBack: () => void; var
         </filter>
       </svg>
       <div className="d2d-grain" aria-hidden />
-      <ProgressBar />
 
       <div className="topbar">
         <div className="topbar-left">
@@ -76,7 +69,7 @@ export function DnaStory({ onBack, variant = 'base' }: { onBack: () => void; var
           <ScrubCanvas
             frames={DENOISE}
             load
-            heightVh={220}
+            heightVh={320}
             startCover
             cutout={`${ASSET}denoise/cutout_bg.png`}
             endFraction={0.66}
@@ -123,25 +116,12 @@ export function DnaStory({ onBack, variant = 'base' }: { onBack: () => void; var
                 <br />
                 Display
               </h1>
-              <p className="pull" style={{ fontSize: 'clamp(1.25rem, 4.2vw, 1.9rem)', margin: '14px auto 0', maxWidth: '30ch', textShadow: '0 2px 18px rgb(var(--bg-rgb))' }}>
-                Give an AI nothing but an organism's DNA. Can it draw a plant or animal it has never seen?
+              <p className="pull" style={{ fontSize: 'clamp(1.25rem, 4.2vw, 1.9rem)', margin: '14px auto 0', maxWidth: '26ch', textShadow: '0 2px 18px rgb(var(--bg-rgb))' }}>
+                Generating images of anatomy directly from DNA.
               </p>
-              <button
-                className="scroll-cue"
-                onClick={() => {
-                  // with reduced motion there is no step scene to play: go on to the next chapter
-                  if (!stepScene(1)) document.getElementById('d2d-why')?.scrollIntoView();
-                }}
-              >
-                Scroll to watch
-                <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden>
-                  <path d="M4 8l7 7 7-7" stroke="currentColor" strokeWidth="2.4" fill="none" strokeLinecap="round" strokeLinejoin="round" />
-                </svg>
-              </button>
             </div>
             <div
               ref={endRef}
-              className="pin-bottom-pad"
               style={{
                 position: 'absolute',
                 left: 0,
@@ -167,23 +147,23 @@ export function DnaStory({ onBack, variant = 'base' }: { onBack: () => void; var
         {/* 1 · Why it matters */}
         <Ripple className="ch field-gold" id="d2d-why" ariaLabelledby="d2d-why-h">
           <div className="wrap">
-            <Kicker id="d2d-why">Why it matters</Kicker>
+            <span className="kicker">01 · Why it matters</span>
             <h2 id="d2d-why-h">
               An image, <span className="underline-stroke">not just a number</span>
             </h2>
             <div className="two-col" style={{ alignItems: 'start' }}>
               <div>
                 <p>
-                  Imaging is slow and costly, so most plants and animals are never imaged. Genomic prediction fills the gap
-                  with one number per trait, and only for traits you decided to measure in advance.
+                  Breeders predict traits from DNA every day. But genomic prediction gives back one number per trait, and only
+                  for traits you decided to measure in advance.
                 </p>
                 <p>
                   <b>The idea:</b> predict the whole image instead. Then any trait can be measured on it later, including traits
-                  nobody planned for, and editing the DNA shows where each gene acts.
+                  nobody planned for.
                 </p>
                 <p>
-                  <b>Any images paired with genotypes:</b> this story follows maize root cross-sections, where cutting and
-                  photographing thousands of roots by hand is the bottleneck. Chapter {mouseNo} runs the same code on mouse X-rays.
+                  <b>Why roots:</b> root anatomy (vessels, cortex, air channels) shapes how a plant handles drought and
+                  nutrients, and imaging it means cutting and photographing thousands of roots by hand.
                 </p>
               </div>
               <div style={{ display: 'grid', gap: 30 }}>
@@ -223,20 +203,16 @@ export function DnaStory({ onBack, variant = 'base' }: { onBack: () => void; var
           </div>
         </Ripple>
 
-        {variant === 'short' && <HowItWorks />}
-
         {/* 2 · Reading the genome */}
-        {has('d2d-encoder') && <EncoderChapter />}
-        {has('d2d-ldwin') && <LdWindowsChapter />}
+        <EncoderChapter />
 
         {/* 3 · Learning to see */}
-        {has('d2d-see') && (
         <Ripple className="ch field-blue" id="d2d-see" ariaLabelledby="d2d-see-h">
           <div className="wrap">
-            <Kicker id="d2d-see">Learning to see</Kicker>
+            <span className="kicker">03 · Learning to see</span>
             <h2 id="d2d-see-h">Compress the picture first</h2>
             <p style={{ maxWidth: 620 }}>
-              Before it generates anything, the model learns a compressed code for the images, 48× smaller than the image
+              Before it generates anything, the model learns a compressed code for root images, 48× smaller than the image
               itself. Generating in that code is fast enough to run on a laptop.
             </p>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))', gap: 'clamp(16px, 4vw, 40px)', marginTop: 36, alignItems: 'start' }}>
@@ -270,19 +246,18 @@ export function DnaStory({ onBack, variant = 'base' }: { onBack: () => void; var
             </span>
           </div>
         </Ripple>
-        )}
 
         {/* 4 · How the models fit together */}
-        {has('d2d-arch') && <ArchitectureChapter intro={variant === 'merged' ? <CompressIntro /> : undefined} />}
+        <ArchitectureChapter />
 
         {/* 5 · Denoising slider */}
-        {has('d2d-denoise') && <DenoiseSlider />}
+        <DenoiseSlider />
 
         {/* 5 · Known-answer test on the synthetic (RIL) population, with the gene dial */}
         <AnswerKeyChapter />
 
         {/* 6 · Where each gene shows up: heat maps on generated RIL roots */}
-        {has('d2d-maps') && <GeneHeatmaps />}
+        <GeneHeatmaps />
 
         {/* 7 · Mouse */}
         <Ripple>
@@ -290,39 +265,18 @@ export function DnaStory({ onBack, variant = 'base' }: { onBack: () => void; var
         </Ripple>
 
         {/* 8 · The software: d2d sets up any dataset */}
-        {has('d2d-software') && <SoftwareChapter />}
+        <SoftwareChapter />
 
-        {/* 11 · Limits */}
-        <section className="ch" id="d2d-limits" aria-labelledby="d2d-limits-h">
-          <div className="wrap">
-            <Kicker id="d2d-limits">Limits</Kicker>
-            <h2 id="d2d-limits-h">What it can't do yet</h2>
-            <div className="limits">
-              {LIMITS.map((l) => (
-                <div key={l.title} className="limit">
-                  <h3>{l.title}</h3>
-                  <p>{l.body}</p>
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* 11 · Close */}
-        <section className="ch field-gold" id="d2d-close" aria-labelledby="d2d-close-h">
+        {/* 9 · Close */}
+        <section className="ch field-gold" aria-labelledby="d2d-close-h">
           <div className="wrap narrow">
-            <Kicker id="d2d-close">Conclusion</Kicker>
+            <span className="kicker">10 · That's the story</span>
             <h2 id="d2d-close-h" className="visually-hidden">
               Summary and credits
             </h2>
-            <p className="pull" style={{ fontSize: 'clamp(1.8rem, 5.5vw, 3rem)', maxWidth: '24ch' }}>
-              From DNA alone, it draws images of plants and animals it never saw, and editing the DNA shows where genes act.
+            <p className="pull" style={{ fontSize: 'clamp(1.8rem, 5.5vw, 3rem)', maxWidth: '22ch' }}>
+              From DNA to an image you can measure, for traits you haven't thought of yet, in a plant root or a mouse.
             </p>
-            <ul className="close-points">
-              <li>It trails GBLUP on simple traits but wins where genes interact (0.89 vs 0.51).</li>
-              <li>Swapping a gene shows which tissue it changes: 12 of 14 designed genes point to the right one.</li>
-              <li>Any trait can be measured on the image later, including ones nobody planned for.</li>
-            </ul>
             <div style={{ marginTop: 40 }}>
               <p style={{ fontSize: 20, marginBottom: 6 }}>
                 <b>Tyler Mitts</b>¹ · Jagdeep Sidhu¹ · Erik Amezquita¹ · Mo Akbar² · Ruairidh Sawers³
@@ -336,11 +290,6 @@ export function DnaStory({ onBack, variant = 'base' }: { onBack: () => void; var
               </p>
             </div>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, marginTop: 28 }}>
-              {variant === 'short' && (
-                <a className="stamp" href="/dna-story-preview">
-                  Read the full story →
-                </a>
-              )}
               <a className="stamp" href={`${ASSET}reference/poster.png`} target="_blank" rel="noopener noreferrer">
                 See the poster ↗
               </a>
@@ -372,102 +321,11 @@ export function DnaStory({ onBack, variant = 'base' }: { onBack: () => void; var
         </span>
       </footer>
     </div>
-    </VariantContext.Provider>
   );
 }
-
-const LIMITS = [
-  {
-    title: "DNA isn't the whole story",
-    body: 'A root also depends on soil, water, nutrients and how it was grown, which the model never sees. Two plants with the same DNA can look different, and that part of the variation cannot be predicted from DNA by any model.',
-  },
-  {
-    title: 'Real plants are the hard test',
-    body: 'On real MexMAGIC roots, accuracy for unseen plants is not above chance yet (27 held-out genotypes). That is why the accuracy test uses a simulated population whose genes we designed.',
-  },
-  {
-    title: 'Simple traits favour the standard method',
-    body: 'GBLUP is still ahead on five of the six simulated traits, and on the 495 sealed test lines the mean r is 0.81 against 0.85 for GBLUP. The model pulls ahead where genes interact.',
-  },
-  {
-    title: 'Maps show what the model learned',
-    body: 'The gene-swap maps show what the model is sensitive to. On real plants that is a lead to test, not proven biology.',
-  },
-];
 
 // thumbnails shrink on phones so the DNA to Display row (3 images, 2 arrows) fits on one line
 const THUMB = 'clamp(64px, 19vw, 96px)';
-
-// Short version only: the "how" chapters in one screen, with a link to the full story.
-function HowItWorks() {
-  const steps = [
-    { src: `${ASSET}denoise/step_00.webp`, cap: 'random noise', alt: 'Random noise, where every drawing starts' },
-    { src: `${ASSET}denoise/step_50.webp`, cap: 'drawn from DNA', alt: 'A root cross-section generated from the plant\'s DNA' },
-    { src: `${ASSET}pipeline/gen_root_measured.webp`, cap: 'measured', alt: 'The same generated root with root, stele and vessels outlined' },
-  ];
-  return (
-    <section className="ch field-blue" id="d2d-how" aria-labelledby="d2d-how-h">
-      <div className="wrap narrow">
-        <Kicker id="d2d-how">How it works</Kicker>
-        <h2 id="d2d-how-h">From DNA to a picture you can measure</h2>
-        <p>
-          The genome is turned into a short list of numbers the image model can read. Drawing starts from random noise;
-          fifty times over, a model trained on real roots and their DNA cleans it up, steered by the genome at every step.
-          A fourth model then outlines the root, the stele and every vessel, so traits are measured on the drawing the same
-          way as on a photograph.
-        </p>
-        <div className="how-row">
-          {steps.map((s, i) => (
-            <figure key={s.cap} style={{ margin: 0, display: 'contents' }}>
-              {i > 0 && (
-                <span style={{ gridRow: 1, gridColumn: 2 * i }}>
-                  <Arrow />
-                </span>
-              )}
-              <img src={s.src} alt={s.alt} loading="lazy" style={{ gridRow: 1, gridColumn: 2 * i + 1, width: '100%', aspectRatio: '1', objectFit: 'cover', boxShadow: '0 0 0 2px var(--ink)', borderRadius: 4, display: 'block' }} />
-              <figcaption className="mono" style={{ gridRow: 2, gridColumn: 2 * i + 1 }}>{s.cap}</figcaption>
-            </figure>
-          ))}
-        </div>
-        <p style={{ marginTop: 28 }}>
-          <a className="stamp" href="/dna-story-preview">
-            Every step, animated, in the full story →
-          </a>
-        </p>
-      </div>
-    </section>
-  );
-}
-
-// Merged version only: "Learning to see" as part of the architecture chapter's intro.
-function CompressIntro() {
-  const steps = [
-    { src: 'real_root.png', cap: 'real image' },
-    { src: 'latent.png', cap: 'compressed code', pix: true },
-    { src: 'recon_root.png', cap: 'rebuilt image' },
-  ];
-  return (
-    <>
-      <p>
-        First, the model learns a compressed code for the images, 48× smaller than the image itself. It generates in that
-        code, which is fast enough to run on a laptop, and a decoder turns the result back into a picture.
-      </p>
-      <div className="how-row" style={{ marginTop: 18, ['--how-w' as string]: '112px' }}>
-        {steps.map((s, i) => (
-          <figure key={s.src} style={{ margin: 0, display: 'contents' }}>
-            {i > 0 && (
-              <span style={{ gridRow: 1, gridColumn: 2 * i }}>
-                <Arrow />
-              </span>
-            )}
-            <img src={`${ASSET}pipeline/${s.src}`} alt={s.cap} loading="lazy" style={{ gridRow: 1, gridColumn: 2 * i + 1, width: '100%', aspectRatio: '1', objectFit: 'cover', boxShadow: '0 0 0 2px var(--ink)', borderRadius: 4, display: 'block', imageRendering: s.pix ? 'pixelated' : 'auto' }} />
-            <figcaption className="mono" style={{ gridRow: 2, gridColumn: 2 * i + 1 }}>{s.cap}</figcaption>
-          </figure>
-        ))}
-      </div>
-    </>
-  );
-}
 
 function ComparisonRow({ label, nowrap, children }: { label: string; nowrap?: boolean; children: React.ReactNode }) {
   return (

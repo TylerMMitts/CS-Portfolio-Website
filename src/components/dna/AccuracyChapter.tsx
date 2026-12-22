@@ -1,7 +1,6 @@
 import { useMemo, useRef, useState } from 'react';
 import { ASSET, useJson, useNear } from './hooks';
 import { Scatter, ScatterTrait } from './Scatter';
-import { Kicker } from './variant';
 
 interface AccuracyData {
   traits: {
@@ -39,7 +38,7 @@ export function AnswerKeyChapter() {
     <section ref={ref} id="d2d-accuracy" aria-labelledby="d2d-acc-h">
       <div className="ch">
         <div className="wrap">
-          <Kicker id="d2d-accuracy">Does it actually work?</Kicker>
+          <span className="kicker">06 · Does it actually work?</span>
           <h2 id="d2d-acc-h">A test with an answer key</h2>
           <div className="two-col" style={{ alignItems: 'start' }}>
             <div>
@@ -88,11 +87,11 @@ export function AnswerKeyChapter() {
       </div>
 
       {/* Gene dial, on a gold field: the controls sit right under the image so both stay on screen */}
-      <div className="ch field-gold" id="d2d-change" role="region" aria-labelledby="d2d-change-h">
+      <div className="ch field-gold">
         <div className="wrap">
           <div className="narrow">
-            <Kicker id="d2d-change">Change one gene</Kicker>
-            <h2 id="d2d-change-h">Edit the DNA, watch the root change</h2>
+            <span className="kicker">One marker, four values</span>
+            <h2>Turn the dial</h2>
             <p>
               Now on real maize roots (MexMAGIC). We added one artificial marker whose value, 1 to 8, tracks each plant's
               stele size, then changed only that marker on a plant the model never saw, with the same starting noise each
@@ -114,9 +113,6 @@ export function AnswerKeyChapter() {
                 ))}
                 <span className="mono" style={{ position: 'absolute', left: 10, top: 10, background: 'var(--gold)', color: 'var(--ink)', padding: '2px 10px', borderRadius: 3, fontWeight: 500 }}>
                   marker = {DIAL[dial]}
-                </span>
-                <span className="mono" style={{ position: 'absolute', right: 10, bottom: 10, background: 'rgba(20, 18, 15, .85)', color: '#F1E6CC', padding: '2px 8px', borderRadius: 3, fontSize: 13 }}>
-                  single example · +19%
                 </span>
               </div>
               <div className="chips" role="radiogroup" aria-label="Marker value" style={{ marginTop: 12, marginBottom: 4, justifyContent: 'space-between', flexWrap: 'nowrap', gap: 6 }}>
@@ -141,13 +137,10 @@ export function AnswerKeyChapter() {
               />
             </figure>
             <div>
-              <p className="pull">Grew in 99% of 256 tests.</p>
+              <p className="pull">Change one marker and this plant's stele grows 19%. It grew in 99% of 256 line × seed tests.</p>
               <p style={{ maxWidth: 440 }}>
-                Across 256 line × seed pairs the stele grew by a median of 4.5%.
-              </p>
-              <p className="note-honest" style={{ maxWidth: 440 }}>
-                <b>Single example:</b> the plant shown was picked for clean outlines. Its stele grows 19% across the dial,
-                more than the typical plant: watch the gold outline widen as the marker goes up.
+                This plant is a single example, picked for clean outlines; across the 256 tests the median growth was 4.5%.
+                Watch the gold outline widen as the marker goes up.
               </p>
             </div>
           </div>
