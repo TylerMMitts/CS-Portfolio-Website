@@ -30,7 +30,7 @@ const STAGES = [
     at: 0.61,
     focus: [760, 1040],
     title: 'Segmentation model',
-    body: 'A separate model (YOLO) outlines the root, the stele and every vessel, so traits are measured on a generated image the same way as on a photograph.',
+    body: 'A separate segmentation model outlines the root, the stele and every vessel, so traits are measured on a generated image the same way as on a photograph.',
   },
   {
     at: 0.82,
@@ -165,7 +165,7 @@ export function ArchitectureChapter() {
         SNP encoder
       </text>
       <text x={200} y={111} textAnchor="middle" fontSize="10.5" fill="currentColor" opacity={0.75}>
-        windows + PCs → MLP
+        LD blocks + PCs → MLP
       </text>
       <line x1={200} y1={121} x2={200} y2={144} stroke="currentColor" strokeWidth={1.5} markerEnd="url(#arch-arrow)" opacity={0.6} />
 
@@ -278,7 +278,7 @@ export function ArchitectureChapter() {
         Segmentation model
       </text>
       <text x={200} y={835} textAnchor="middle" fontSize="10.5" fill="currentColor" opacity={0.75}>
-        YOLO · root, stele, vessels
+        root, stele, vessels
       </text>
       <line x1={200} y1={843} x2={200} y2={868} stroke="currentColor" strokeWidth={1.5} markerEnd="url(#arch-arrow)" opacity={0.6} />
       {/* measured image centred under the arrow, what to measure beside it */}
