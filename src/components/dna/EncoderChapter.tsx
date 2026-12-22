@@ -3,7 +3,8 @@ import { ASSET, lerp, smooth, useJson, useNear, useReducedMotion, useScrollProgr
 import { useStepScroll } from './useStepScroll';
 
 // Real values for one line of the synthetic (RIL) population, from d2d's trained LD-block encoder
-// (encoder_ld_blocks.json, the run's epoch-1200 checkpoint applied to this line, CPU only): its SNP
+// (encoder_ld_blocks.json, written by scripts/story_encoder_ld_blocks.py: the run's epoch-1200
+// checkpoint applied to a training line, CPU only; test lines are never used): its SNP
 // dosages, the 146 LD blocks (a block runs while each SNP has r^2 >= 0.5 with its first SNP) with
 // each block's 4 learned features and gate, the 32 genome-wide PCs, and the 8 x 256 tokens.
 interface EncoderData {
@@ -394,7 +395,7 @@ export function EncoderChapter() {
           </h2>
           <p>
             The model can't read DNA letters directly. So a plant's genome goes through a few steps. These are the real
-            values for one line of our synthetic population, {raw?.line ?? 'G0819'}, from the trained model.
+            values for one line of our synthetic population, {raw?.line ?? 'G0981'}, from the trained model.
           </p>
         </div>
       </div>
