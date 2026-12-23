@@ -33,8 +33,18 @@ export function DnaStory({ onBack }: { onBack: () => void }) {
     window.scrollTo(0, 0);
   }, []);
 
+  // The opening's first frame (the page top) shows no buttons: the top bar and the step
+  // controls appear once the reader starts scrolling
+  const [opening, setOpening] = useState(true);
+  useEffect(() => {
+    const on = () => setOpening(window.scrollY < 24);
+    on();
+    window.addEventListener('scroll', on, { passive: true });
+    return () => window.removeEventListener('scroll', on);
+  }, []);
+
   return (
-    <div className="d2d">
+    <div className={`d2d${opening ? ' opening' : ''}`}>
       {/* shared filters: a light roughen for poster headings */}
       <svg width="0" height="0" style={{ position: 'absolute' }} aria-hidden focusable="false">
         <filter id="d2d-rough" x="-2%" y="-5%" width="104%" height="110%">

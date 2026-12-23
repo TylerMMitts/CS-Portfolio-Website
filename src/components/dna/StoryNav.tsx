@@ -164,7 +164,7 @@ export function SceneControls() {
         ))}
       </span>
       <button className="sc-btn sc-next" onClick={() => stepScene(1)} disabled={!s} tabIndex={s ? 0 : -1}>
-        <span className="sc-hint">{done ? 'Continue' : s && s.step === 0 ? 'Scroll to play' : 'Next'}</span>
+        <span className="sc-hint">{done ? 'Continue' : 'Next'}</span>
         <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden>
           <path d="M3 6l5 5 5-5" stroke="currentColor" strokeWidth="2" fill="none" strokeLinecap="round" strokeLinejoin="round" />
         </svg>

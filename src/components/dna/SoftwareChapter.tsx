@@ -8,7 +8,6 @@ export const FEATURES = [
   ['Any image + genotype dataset', 'Roots, mice, leaves, cells: a folder of images and a 0/1/2 table, VCF or HapMap. Trait tables are optional.'],
   ['Agents only where judgement is needed', 'Every stage measures first. An agent is asked only when the rules aren’t confident, and code applies its answer.'],
   ['Every decision is editable', 'Each choice is plain JSON you can read, change and re-run from, so a run is reproducible.'],
-  ['Runs on what a lab has', 'Rules only and free, the Claude API, or a Claude subscription. Train here, or export a bundle for a workstation or cluster.'],
 ];
 
 export function Features() {

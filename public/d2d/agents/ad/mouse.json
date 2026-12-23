@@ -178,7 +178,7 @@
   ],
   [
    "It writes the training jobs.",
-   "It sizes the model and writes the job scripts. The models trained on the university cluster."
+   "It sizes the model and writes the job scripts."
   ],
   [
    "It checks the training.",

@@ -254,12 +254,12 @@ function statusOf(p: number, s: Stage): { status: string; source: string; messag
   if (reached(p, t.done)) return { status: 'done', source: s.source, message: s.message };
   if (s.source === 'claude-code' && reached(p, t.decide)) return { status: 'deciding', source: '', message: 'the rules aren’t confident: asking the agent' };
   if (reached(p, t.run)) return { status: 'running', source: '', message: 'measuring…' };
-  if ((s.key === 'qc' || s.key === 'analysis') && reached(p, T.training.done)) return { status: 'pending', source: '', message: 'waiting for the models to finish training on the cluster' };
+  if ((s.key === 'qc' || s.key === 'analysis') && reached(p, T.training.done)) return { status: 'pending', source: '', message: 'waiting for the models to finish training' };
   return { status: 'pending', source: '', message: '' };
 }
 
 function phaseOf(p: number) {
-  if (training(p)) return 'training on the cluster';
+  if (training(p)) return 'training';
   for (const k of ORDER) if (!reached(p, T[k].done)) return TITLES[k];
   return 'finished';
 }
@@ -304,11 +304,6 @@ function NewPage({ ad, p }: { ad: AdRun; p: number }) {
         <div className="da-hint">{files > 0 ? count : 'Images plus a genotype file (0/1/2 table, VCF or HapMap), and any trait table. The agents work out the rest.'}</div>
         <div className="da-label da-f">Agent</div>
         <div className="da-input da-sel">Claude Code (your Claude subscription)</div>
-        <div className="da-label da-f">Training</div>
-        <div className="da-row" style={{ flexWrap: 'nowrap' }}>
-          <span className="da-check on" style={{ flexShrink: 0 }} />
-          <span>Train on a cluster automatically (ssh key login)</span>
-        </div>
         <div className="da-row" style={{ marginTop: 14 }} data-k="form-go">
           <span className={`da-btn primary${pressed ? ' pressed' : ''}`}>Upload and start</span>
           <span className="da-hint" style={{ margin: 0 }}>
@@ -329,11 +324,11 @@ function PipelinePage({ ad, p }: { ad: AdRun; p: number }) {
   const states = ad.stages.map((s) => statusOf(p, s));
   const done = reached(p, T.analysis.done);
   const cls = done ? 'finished' : 'running';
-  const phase = done ? 'Finished' : training(p) ? 'Training · on the cluster' : `Running · ${phaseOf(p)}`;
+  const phase = done ? 'Finished' : training(p) ? 'Training' : `Running · ${phaseOf(p)}`;
   const msg = done
     ? ad.finished_message
     : training(p)
-      ? 'job scripts submitted: the models train on the cluster and the results come back here'
+      ? 'job scripts submitted: the models train and the results come back here'
       : 'each stage measures first, then decides';
   const l2 = local(p, 2);
   const l3 = local(p, 3);

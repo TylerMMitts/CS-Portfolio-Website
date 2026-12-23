@@ -674,3 +674,8 @@
 @media (min-width: 721px) and (max-width: 1280px) {
   .d2d .arch-layout { padding-right: 88px; }
 }
+
+/* The opening's first frame: no buttons until the reader scrolls */
+.d2d .topbar { transition: opacity 0.3s, visibility 0s; }
+.d2d.opening .topbar,
+.d2d.opening .scene-ctl { opacity: 0 !important; visibility: hidden; pointer-events: none !important; transition: opacity 0.3s, visibility 0s 0.3s; }

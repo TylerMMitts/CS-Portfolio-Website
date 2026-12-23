@@ -40,17 +40,12 @@ export function AnswerKeyChapter() {
         <div className="wrap">
           <span className="kicker">06 · Does it actually work?</span>
           <h2 id="d2d-acc-h">A test with an answer key</h2>
-          <div className="two-col" style={{ alignItems: 'start' }}>
-            <div>
-              <p>
-                Real plants don't come with an answer key. So we built a synthetic population (RILs): 2,500 maize lines with
-                root genes we designed ourselves and simulated root images, so the true answer is known.
-              </p>
-              <p>The model was trained on 1,780 lines and tested on 198 it never saw.</p>
-            </div>
-            <span className="scrawl" style={{ alignSelf: 'center', justifySelf: 'center' }}>
-              we wrote the genes, so we know the answers
-            </span>
+          <div style={{ maxWidth: 640 }}>
+            <p>
+              Real plants don't come with an answer key. So we built a synthetic population (RILs): 2,500 maize lines with
+              root genes we designed ourselves and simulated root images, so the true answer is known.
+            </p>
+            <p>The model was trained on 1,780 lines and tested on 198 it never saw.</p>
           </div>
 
           <div className="stat-tiles">
@@ -78,7 +73,8 @@ export function AnswerKeyChapter() {
               </p>
               <p>
                 GBLUP is more accurate on five of the six traits. The model wins on one, metaxylem diameter (r 0.89 vs 0.51),
-                which is controlled by two interacting genes: a straight-line method can't see that effect. And the model hands back a whole image,
+                which is controlled by two interacting genes: GBLUP adds up each gene's effect on its own, so it can't see that
+                effect, while the model learns how the two genes combine without being told they interact. And the model hands back a whole image,
                 not one number.
               </p>
             </div>
