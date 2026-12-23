@@ -678,4 +678,5 @@
 /* The opening's first frame: no buttons until the reader scrolls */
 .d2d .topbar { transition: opacity 0.3s, visibility 0s; }
 .d2d.opening .topbar,
-.d2d.opening .scene-ctl { opacity: 0 !important; visibility: hidden; pointer-events: none !important; transition: opacity 0.3s, visibility 0s 0.3s; }
+.d2d.opening .scene-ctl,
+.d2d.in-opening .scene-ctl { opacity: 0 !important; visibility: hidden; pointer-events: none !important; transition: opacity 0.3s, visibility 0s 0.3s; }

@@ -33,18 +33,27 @@ export function DnaStory({ onBack }: { onBack: () => void }) {
     window.scrollTo(0, 0);
   }, []);
 
-  // The opening's first frame (the page top) shows no buttons: the top bar and the step
-  // controls appear once the reader starts scrolling
+  // The opening's first frame (the page top) shows no buttons: the top bar appears once the
+  // reader starts scrolling. The step controls never show in the opening (chapter 00).
   const [opening, setOpening] = useState(true);
+  const [inOpening, setInOpening] = useState(true);
   useEffect(() => {
-    const on = () => setOpening(window.scrollY < 24);
+    const on = () => {
+      setOpening(window.scrollY < 24);
+      const top = document.getElementById('d2d-top');
+      setInOpening(!!top && top.getBoundingClientRect().bottom > 0);
+    };
     on();
     window.addEventListener('scroll', on, { passive: true });
-    return () => window.removeEventListener('scroll', on);
+    window.addEventListener('resize', on);
+    return () => {
+      window.removeEventListener('scroll', on);
+      window.removeEventListener('resize', on);
+    };
   }, []);
 
   return (
-    <div className={`d2d${opening ? ' opening' : ''}`}>
+    <div className={`d2d${opening ? ' opening' : ''}${inOpening ? ' in-opening' : ''}`}>
       {/* shared filters: a light roughen for poster headings */}
       <svg width="0" height="0" style={{ position: 'absolute' }} aria-hidden focusable="false">
         <filter id="d2d-rough" x="-2%" y="-5%" width="104%" height="110%">
@@ -127,7 +136,7 @@ export function DnaStory({ onBack }: { onBack: () => void }) {
                 Display
               </h1>
               <p className="pull" style={{ fontSize: 'clamp(1.25rem, 4.2vw, 1.9rem)', margin: '14px auto 0', maxWidth: '26ch', textShadow: '0 2px 18px rgb(var(--bg-rgb))' }}>
-                Generating images of anatomy directly from DNA.
+                Generating images of phenotypes directly from DNA.
               </p>
             </div>
             <div
