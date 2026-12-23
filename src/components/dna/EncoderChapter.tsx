@@ -98,22 +98,24 @@ const lerpRect = (a: Rect, b: Rect, t: number): Rect => [lerp(a[0], b[0], t), le
 //   5  all of it is joined end to end: 32 + 146 x 4 = 616 numbers
 //   6  a small network turns the list into 8 tokens of 256 numbers
 // The drawing area: wide screens keep clear of the step controls on the right (.scene-ctl,
-// about 70px); phones leave room for the step text above (four lines) and the controls pill below
-function layout(w: number, h: number, overlays: boolean) {
+// about 70px); phones leave room for the controls pill below. textBottom is where the longest
+// step text ends (measured, since it wraps differently at every width): the drawing always
+// starts below it, with room for the gate dots, so the text never runs into the drawing.
+function layout(w: number, h: number, overlays: boolean, textBottom = 0) {
   const mx = Math.max(16, w * 0.05, overlays && w > 720 ? 84 : 0);
   const fullW = Math.min(w - mx * 2, 1000);
   const x0 = (w - fullW) / 2;
-  const top = overlays ? Math.min(h * 0.42, Math.max(w <= 720 ? 300 : 240, h * 0.31)) : 12;
+  const top = overlays ? Math.max(Math.min(h * 0.42, Math.max(w <= 720 ? 300 : 240, h * 0.31)), textBottom + 24) : 12;
   const bottom = overlays ? h - Math.max(80, h * 0.11) - (w <= 720 ? 70 : 0) : h - 12;
   return { x0, fullW, top, bottom };
 }
 
-function drawEncoder(ctx: CanvasRenderingContext2D, w: number, h: number, p: number, time: number, raw: EncoderData, d: Prepared, overlays = true) {
+function drawEncoder(ctx: CanvasRenderingContext2D, w: number, h: number, p: number, time: number, raw: EncoderData, d: Prepared, overlays = true, textBottom = 0) {
   ctx.clearRect(0, 0, w, h);
   readTheme(ctx.canvas);
   const mono = getComputedStyle(ctx.canvas).getPropertyValue('--f-mono') || 'monospace';
   ctx.font = `12px ${mono}`;
-  const { x0, fullW, top, bottom } = layout(w, h, overlays);
+  const { x0, fullW, top, bottom } = layout(w, h, overlays, textBottom);
   const n = raw.n_snps;
   const nw = raw.windows.length;
   const nf = raw.window_dim;
@@ -362,7 +364,7 @@ const STAGES = [
   {
     at: 0.27,
     title: '4 numbers per block',
-    body: "Each block, big or small, has its own small learned map to 4 numbers, and a gate (the dot) that shuts it if it doesn't help. Here all 146 stay open.",
+    body: "Each block becomes 4 numbers: each one is a weighted sum of the block's SNPs. The weights are learned in training, tuned by how well the resulting tokens help draw each plant's image. A gate (the dot) can shut a block that doesn't help; here all 146 stay open.",
   },
   {
     at: 0.47,
@@ -452,7 +454,14 @@ function EncoderScroll({ d, raw }: { d: Prepared; raw: EncoderData }) {
     }
     const ctx = c.getContext('2d')!;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    drawEncoder(ctx, w, h, progress.current, time / 1000, raw, d);
+    // the longest step text, so the drawing's top stays put from step to step
+    const cTop = c.getBoundingClientRect().top;
+    let textBottom = 0;
+    stageRefs.current.forEach((el) => {
+      const para = el?.querySelector('p');
+      if (para) textBottom = Math.max(textBottom, para.getBoundingClientRect().bottom - cTop);
+    });
+    drawEncoder(ctx, w, h, progress.current, time / 1000, raw, d, true, textBottom);
   };
 
   // one swipe per step: each stop is where that step's animation has finished
