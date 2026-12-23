@@ -394,8 +394,10 @@ export function EncoderChapter() {
             The DNA becomes <span className="underline-stroke">tokens</span>
           </h2>
           <p>
-            The model can't read DNA letters directly. So a plant's genome goes through a few steps. These are the real
-            values for one line of our synthetic population, {raw?.line ?? 'G0981'}, from the trained model.
+            The model could read all 10,000 SNPs at once, but with only about 1,800 training plants it would likely
+            memorise noise instead of learning real effects (overfitting). So the genome is condensed first, with linked
+            SNPs grouped into blocks, and the model learns these steps as it learns to draw. These are the real values for
+            one line of our synthetic population, {raw?.line ?? 'G0981'}, from the trained model.
           </p>
         </div>
       </div>
